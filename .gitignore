@@ -4,6 +4,9 @@ node_modules/
 # next.js build + dev cache
 .next/
 
+# TypeScript incremental build cache
+*.tsbuildinfo
+
 # test / reports / coverage
 reports/
 coverage/
