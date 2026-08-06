@@ -3,7 +3,9 @@ import path from 'node:path';
 
 const LOCALES_DIR = path.resolve(process.cwd(), 'public/locales');
 const LANGS = ['en','ar','es','fr','de','ru'];
-const NAMESPACES = ['nav','actions','kpis','tooltips','errors','hero','links','sales','finance','crm','inventory','support','marketing'];
+const NAMESPACES = fs.readdirSync(path.join(LOCALES_DIR, 'en'))
+  .filter(f => f.endsWith('.json'))
+  .map(f => f.replace('.json', ''));
 
 function readJSON(p: string) { return JSON.parse(fs.readFileSync(p,'utf8')); }
 

@@ -1,38 +1,26 @@
 {
   "general": {
-    "synced": {
-      "save": "[TRANSLATE: general.save] Save changes",
-      "cancel": "[TRANSLATE: general.cancel] Discard changes",
-      "delete": "[TRANSLATE: general.delete] Delete this item",
-      "edit": "[TRANSLATE: general.edit] Edit this item",
-      "export": "[TRANSLATE: general.export] Export to file",
-      "filter": "[TRANSLATE: general.filter] Filter results",
-      "search": "[TRANSLATE: general.search] Search items",
-      "refresh": "[TRANSLATE: general.refresh] Refresh data"
-    },
-    "obsolete": []
+    "save": "Enregistrer les modifications",
+    "cancel": "Annuler les modifications",
+    "delete": "Supprimer cet élément",
+    "edit": "Modifier cet élément",
+    "export": "Exporter vers un fichier",
+    "filter": "Filtrer les résultats",
+    "search": "Rechercher des éléments",
+    "refresh": "Actualiser les données"
   },
   "dashboard": {
-    "synced": {
-      "kpi_card": "[TRANSLATE: dashboard.kpi_card] Key performance indicator",
-      "chart_zoom": "[TRANSLATE: dashboard.chart_zoom] Click to zoom",
-      "export_chart": "[TRANSLATE: dashboard.export_chart] Export chart data"
-    },
-    "obsolete": []
+    "kpi_card": "Indicateur clé de performance",
+    "chart_zoom": "Cliquez pour zoomer",
+    "export_chart": "Exporter les données du graphique"
   },
   "sales": {
-    "synced": {
-      "pipeline_drag": "[TRANSLATE: sales.pipeline_drag] Drag to move between stages",
-      "weighted_amount": "[TRANSLATE: sales.weighted_amount] Amount × Probability",
-      "probability_auto": "[TRANSLATE: sales.probability_auto] Auto-calculated from stage"
-    },
-    "obsolete": []
+    "pipeline_drag": "Faites glisser pour changer d'étape",
+    "weighted_amount": "Montant × Probabilité",
+    "probability_auto": "Calculé automatiquement selon l'étape"
   },
   "settings": {
-    "synced": {
-      "auto_save": "[TRANSLATE: settings.auto_save] Changes are saved automatically",
-      "danger_zone": "[TRANSLATE: settings.danger_zone] This action cannot be undone"
-    },
-    "obsolete": []
+    "auto_save": "Les modifications sont enregistrées automatiquement",
+    "danger_zone": "Cette action est irréversible"
   }
 }

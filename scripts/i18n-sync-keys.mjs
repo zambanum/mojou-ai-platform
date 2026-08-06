@@ -22,7 +22,7 @@ function syncKeys(target, source, enValue, prefix = '') {
         value,
         enValue[key],
         fullKey
-      );
+      ).synced;
     } else {
       // Use existing translation if available and not a placeholder
       if (target[key] && typeof target[key] === 'string' && !target[key].includes('[TRANSLATE')) {

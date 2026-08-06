@@ -1,38 +1,26 @@
 {
   "general": {
-    "synced": {
-      "save": "[TRANSLATE: general.save] Save changes",
-      "cancel": "[TRANSLATE: general.cancel] Discard changes",
-      "delete": "[TRANSLATE: general.delete] Delete this item",
-      "edit": "[TRANSLATE: general.edit] Edit this item",
-      "export": "[TRANSLATE: general.export] Export to file",
-      "filter": "[TRANSLATE: general.filter] Filter results",
-      "search": "[TRANSLATE: general.search] Search items",
-      "refresh": "[TRANSLATE: general.refresh] Refresh data"
-    },
-    "obsolete": []
+    "save": "Сохранить изменения",
+    "cancel": "Отменить изменения",
+    "delete": "Удалить этот элемент",
+    "edit": "Редактировать этот элемент",
+    "export": "Экспортировать в файл",
+    "filter": "Фильтровать результаты",
+    "search": "Поиск элементов",
+    "refresh": "Обновить данные"
   },
   "dashboard": {
-    "synced": {
-      "kpi_card": "[TRANSLATE: dashboard.kpi_card] Key performance indicator",
-      "chart_zoom": "[TRANSLATE: dashboard.chart_zoom] Click to zoom",
-      "export_chart": "[TRANSLATE: dashboard.export_chart] Export chart data"
-    },
-    "obsolete": []
+    "kpi_card": "Ключевой показатель эффективности",
+    "chart_zoom": "Нажмите, чтобы увеличить",
+    "export_chart": "Экспортировать данные графика"
   },
   "sales": {
-    "synced": {
-      "pipeline_drag": "[TRANSLATE: sales.pipeline_drag] Drag to move between stages",
-      "weighted_amount": "[TRANSLATE: sales.weighted_amount] Amount × Probability",
-      "probability_auto": "[TRANSLATE: sales.probability_auto] Auto-calculated from stage"
-    },
-    "obsolete": []
+    "pipeline_drag": "Перетащите, чтобы переместить между этапами",
+    "weighted_amount": "Сумма × Вероятность",
+    "probability_auto": "Рассчитывается автоматически на основе этапа"
   },
   "settings": {
-    "synced": {
-      "auto_save": "[TRANSLATE: settings.auto_save] Changes are saved automatically",
-      "danger_zone": "[TRANSLATE: settings.danger_zone] This action cannot be undone"
-    },
-    "obsolete": []
+    "auto_save": "Изменения сохраняются автоматически",
+    "danger_zone": "Это действие нельзя отменить"
   }
 }
