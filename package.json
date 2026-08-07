@@ -7,10 +7,10 @@
   "dev": "next dev",
   "build": "next build",
   "start": "next start",
-  "lint": "next lint",
+  "lint": "eslint .",
 
   "i18n:skeleton": "node scripts/i18n-generate-skeletons.mjs",
-  "i18n:check": "ts-node scripts/i18n-check.ts",
+  "i18n:check": "tsx scripts/i18n-check.ts",
   "i18n:coverage": "node scripts/i18n-coverage-report.mjs",
   "i18n:audit": "node scripts/i18n-audit.mjs",
   "i18n:sync-keys": "node scripts/i18n-sync-keys.mjs"

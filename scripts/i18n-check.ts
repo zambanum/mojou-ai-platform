@@ -7,12 +7,14 @@ const NAMESPACES = fs.readdirSync(path.join(LOCALES_DIR, 'en'))
   .filter(f => f.endsWith('.json'))
   .map(f => f.replace('.json', ''));
 
-function readJSON(p: string) { return JSON.parse(fs.readFileSync(p,'utf8')); }
+type Namespace = Record<string, unknown>;
 
-function keysOf(obj: any, prefix = ''): string[] {
+function readJSON(p: string): Namespace { return JSON.parse(fs.readFileSync(p,'utf8')); }
+
+function keysOf(obj: Namespace, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([k, v]) => {
     const key = prefix ? `${prefix}.${k}` : k;
-    return typeof v === 'object' && v !== null ? keysOf(v, key) : [key];
+    return typeof v === 'object' && v !== null ? keysOf(v as Namespace, key) : [key];
   });
 }
 
