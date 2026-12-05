@@ -8,6 +8,7 @@
   "build": "next build",
   "start": "next start",
   "lint": "next lint",
+  "test": "vitest run",
 
   "i18n:skeleton": "node scripts/i18n-generate-skeletons.mjs",
   "i18n:check": "ts-node scripts/i18n-check.ts",
