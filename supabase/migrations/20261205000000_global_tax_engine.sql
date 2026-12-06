@@ -1,4 +1,5 @@
 -- Mojou global tax engine & e-invoicing
+-- Safe to run more than once.
 -- Adds: tax registrations, runtime rate overrides, e-invoicing connections,
 -- chain state (ZATCA ICV/PIH), the submission outbox, and tax snapshot columns
 -- on existing invoice tables.
@@ -215,23 +216,30 @@ alter table public.einvoice_connections enable row level security;
 alter table public.einvoice_chain_state enable row level security;
 alter table public.einvoice_submissions enable row level security;
 
+drop policy if exists "members read tax registrations" on public.tax_registrations;
 create policy "members read tax registrations" on public.tax_registrations for select using (public.is_org_member(org_id));
+drop policy if exists "admins manage tax registrations" on public.tax_registrations;
 create policy "admins manage tax registrations" on public.tax_registrations for all
   using (public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role))
   with check (public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role));
 
+drop policy if exists "read platform and own overrides" on public.tax_rate_overrides;
 create policy "read platform and own overrides" on public.tax_rate_overrides for select
   using (org_id is null or public.is_org_member(org_id));
+drop policy if exists "admins manage own overrides" on public.tax_rate_overrides;
 create policy "admins manage own overrides" on public.tax_rate_overrides for all
   using (org_id is not null and public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role))
   with check (org_id is not null and public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role));
 -- Platform-wide overrides (org_id null) are written by the service role only.
 
+drop policy if exists "members read connections" on public.einvoice_connections;
 create policy "members read connections" on public.einvoice_connections for select using (public.is_org_member(org_id));
+drop policy if exists "admins manage connections" on public.einvoice_connections;
 create policy "admins manage connections" on public.einvoice_connections for all
   using (public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role))
   with check (public.is_org_member(org_id) and public.has_role(auth.uid(), 'admin'::app_role));
 
+drop policy if exists "members read submissions" on public.einvoice_submissions;
 create policy "members read submissions" on public.einvoice_submissions for select using (public.is_org_member(org_id));
 -- Inserts/updates to submissions and chain state go through the service role (server) only.
 
