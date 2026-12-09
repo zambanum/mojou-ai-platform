@@ -101,7 +101,7 @@ pres.addSection({ title: "Opening" });
   s.addText("JA Consulting Associates (JACA), Manama, Bahrain · December 2026 · Confidential · Illustrative, not audited", { placeholder: "footer" });
   label(s, "Mojou.ai · Seed round · Angel investment", 91, 182, 900, C.accent2, 14);
   s.addText("Mojou: the agentic AI startup\nthat runs the whole business", { x: I(91), y: I(204), w: I(1000), h: I(140), fontSize: F(58), bold: true, fontFace: "Arial", color: C.background1, margin: 0, valign: "top", lineSpacingMultiple: 0.95, isTextBox: true, objectName: "Cover title" });
-  para(s, "20 integrated business apps and an AI assistant: select what you need. One login, one bill, US$20 per user. Built for the GCC, ready for the world.", 91, 360, 800, 70, { size: 20, color: LIGHT_ON_DARK, name: "Cover subtitle" });
+  para(s, "20 integrated business apps, **200+ AI agents** and the Pulse AI assistant: select what you need. One login, one bill, US$20 per user. Built for the GCC, ready for the world.", 91, 360, 820, 70, { size: 20, color: LIGHT_ON_DARK, boldColor: THEME.colors.accent2, name: "Cover subtitle" });
   s.addText("Investment Opportunity: US$1–2 Million for 7.5–15% Equity", { x: I(91), y: I(452), w: I(900), h: I(30), fontSize: F(20), bold: true, color: C.accent3, margin: 0, isTextBox: true, objectName: "Raise" });
 }
 
@@ -113,7 +113,7 @@ pres.addSection({ title: "Product" });
   bullets(s, ["**Too many apps**: sales, invoicing, accounts, stock, HR and payroll sit in separate systems.",
     "**Costly to set up**: big business suites need consultants and long projects.",
     "**New rules:** Saudi ZATCA e-invoicing is mandatory, and other countries are following."], 80, 214, 500, 190, { name: "Problem bullets" });
-  bullets(s, ["**20 integrated apps and Pulse AI** on one data layer: select what you need, one login, one bill.",
+  bullets(s, ["**20 integrated apps, 200+ AI agents and Pulse AI** on one data layer: select what you need, one login, one bill.",
     "**US$20 per user a month** for the apps you choose; sign up and start, no setup project.",
     "**Country e-invoicing built in**, starting with ZATCA. Five languages including Arabic."], 616, 214, 504, 190, { name: "Mojou bullets" });
   label(s, "20 integrated apps · select what you need", 80, 416, 800);
@@ -126,6 +126,9 @@ pres.addSection({ title: "Product" });
       fontSize: F(13), color: C.text1, align: "center", valign: "middle", margin: 0, objectName: "App " + a });
     x += w + 8;
   });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: I(80), y: I(552), w: I(1040), h: I(46), rectRadius: 0.08, fill: { color: C.text1 }, line: { color: THEME.colors.dk1, width: 0.75 }, objectName: "AI agents banner" });
+  s.addText([{ text: "200+  ", options: { fontSize: F(28), bold: true, color: C.accent2 } }, { text: "AI agents", options: { fontSize: F(16), bold: true, color: C.background1 } }, { text: " run sales, invoicing, accounts, stock and HR across all 20 apps.", options: { fontSize: F(16), color: LIGHT_ON_DARK } }],
+    { x: I(100), y: I(552), w: I(1000), h: I(46), margin: 0, valign: "middle", isTextBox: true, objectName: "AI agents" });
 }
 
 // ---------- 03 Product screenshots ----------
@@ -135,7 +138,7 @@ pres.addSection({ title: "Product" });
   const sh = () => ({ type: "outer", blur: 12, offset: 4, angle: 90, color: "0F172A", opacity: 0.18 });
   s.addImage({ path: DIR + "img/homepage-dark-crop.png", x: I(132), y: I(212), w: I(452), h: I(311), shadow: sh(), altText: "Mojou homepage in dark mode", objectName: "Homepage screenshot" });
   s.addImage({ path: DIR + "img/workspace-light-crop.png", x: I(614), y: I(212), w: I(452), h: I(311), shadow: sh(), altText: "Mojou workspace showing all 20 apps in light mode", objectName: "Workspace screenshot" });
-  s.addText([{ text: "20 integrated apps, select what you need · Available in 5 languages: ", options: { bold: true, color: C.accent1 } },
+  s.addText([{ text: "20 integrated apps · 200+ AI agents · Available in 5 languages: ", options: { bold: true, color: C.accent1 } },
     { text: "English · Arabic · French · German · Spanish", options: { color: C.text1 } }],
     { x: I(80), y: I(540), w: I(1040), h: I(30), fontSize: F(19), align: "center", margin: 0, isTextBox: true, objectName: "Languages" });
 }
@@ -146,7 +149,7 @@ pres.addSection({ title: "Product" });
   const xs = [80, 345, 610, 875];
   [["15", "Companies using Mojou today", true], ["150+", "Users on the platform"], ["3", "Distribution partners signed: Germany, Saudi Arabia, Pakistan"], ["5+", "More being set up: Indonesia, India, Philippines, Brazil, UK"]]
     .forEach(([n, l, nv], i) => card(s, xs[i], 188, 245, 226, { navy: !!nv, num: n, lbl: l, name: "Traction " + n }));
-  para(s, "All 20 integrated apps are built and running, and the Pulse AI mobile app is live in the app stores. Partners are being added in the world's biggest software markets. The seed money goes into sales: 5,000 paying seats by month 12, 15,000 by month 24 and 50,000 by month 48 (end of 2030).", 80, 446, 1040, 110, { size: 19, name: "Traction summary" });
+  para(s, "All 20 integrated apps and **200+ AI agents** are built and running, and the Pulse AI mobile app is live in the app stores. Partners are being added in the world's biggest software markets. The seed money goes into sales: 5,000 paying seats by month 12, 15,000 by month 24 and 50,000 by month 48 (end of 2030).", 80, 446, 1040, 110, { size: 19, name: "Traction summary" });
 }
 
 // ---------- 05 Why Mojou wins ----------
@@ -161,7 +164,7 @@ pres.addSection({ title: "Market" });
     [cell("Apps included", td), cell("20 integrated apps: select what you need", g), cell("Pay per app or module", td), cell("One area each (accounts, HR or POS)", td)],
     [cell("Setup", td), cell("Sign up and start", g), cell("Partner implementation project", td), cell("Simple, but one area only", td)],
     [cell("ZATCA e-invoicing", td), cell("Built in", g), cell("Through add-ons or partners", td), cell("Varies", td)],
-    [cell("AI assistant across the business", td), cell("Pulse AI, all apps", g), cell("Limited", td), cell("Limited", td)],
+    [cell("AI assistant across the business", td), cell("Pulse AI + 200+ AI agents", g), cell("Limited", td), cell("Limited", td)],
     [cell("Arabic-first, GCC-ready", td), cell("Yes", g), cell("Partly", td), cell("Yes", td)],
   ];
   s.addTable(rows, { x: I(80), y: I(192), w: I(1040), colW: [275, 225, 270, 270].map(I), rowH: I(32), margin: [2, 6, 2, 6], valign: "middle", objectName: "Comparison table" });
@@ -202,37 +205,40 @@ pres.addSection({ title: "Market" });
 // ---------- 08 Financial plan ----------
 pres.addSection({ title: "Financials" });
 {
-  const s = newSlide("CONTENT_LIGHT", "Financials", "Financial plan", "50,000 paying seats by 2030, profitable from 2029", "Revenue at $20 per seat, 85% collected, excluding VAT · team cost about $60k a person a year, rising 5% a year · rounded · illustrative, not audited · 08");
+  const s = newSlide("CONTENT_LIGHT", "Financials", "Financial plan", "50,000 paying seats by 2030, profitable from 2029", "$20 a seat, 85% collected, ex-VAT · direct team ~$60k a person, support ~$18k an agent (1 per 1,000 seats), +5% a year · rounded, not audited · 08");
   const hd = (t, a = "right") => cell(t, { bold: true, color: C.text1, fontSize: F(17), align: a, border: bottom(RULE) });
-  const td = (t, a = "right", hl = false) => cell(t, { color: C.text1, fontSize: F(17), align: a, bold: hl, fill: hl ? { color: C.accent6 } : undefined, border: bottom(BORDER) });
+  const td = (t, a = "right", hl = false) => cell(t, { color: C.text1, fontSize: F(16), align: a, bold: hl, fill: hl ? { color: C.accent6 } : undefined, border: bottom(BORDER) });
   const data = [
     ["Paying seats (year end, net of churn)", "5,000", "15,000", "27,386", "50,000"],
     ["Revenue", "$0.27M", "$1.94M", "$4.30M", "$7.86M"],
-    ["Total cost", "$1.29M", "$2.24M", "$3.25M", "$5.00M"],
-    ["Profit / (loss)", "($1.02M)", "($0.30M)", "$1.06M", "$2.85M"],
-    ["Team size", "12", "18", "24", "32"],
+    ["Total cost (incl. support team)", "$1.32M", "$2.45M", "$3.67M", "$5.81M"],
+    ["Profit / (loss)", "($1.05M)", "($0.51M)", "$0.64M", "$2.05M"],
+    ["Direct team", "12", "18", "24", "32"],
+    ["Support team (call centres, global support)", "5", "15", "27", "50"],
+    ["Total team", "17", "33", "51", "82"],
   ];
   const rows = [[hd("USD", "left"), hd("2027"), hd("2028"), hd("2029"), hd("2030")]];
-  data.forEach((r, i) => rows.push(r.map((v, j) => td(v, j ? "right" : "left", i === 3))));
-  s.addTable(rows, { x: I(80), y: I(188), w: I(1040), colW: [470, 142.5, 142.5, 142.5, 142.5].map(I), rowH: I(36), margin: [2, 6, 2, 6], valign: "middle", objectName: "Financial plan table" });
-  para(s, "A 4-year plan: seats grow about 5.1% a month after 2028 to reach 50,000 by end of 2030, matching the 4-year exit. Costs stay lean: partners do most of the selling, the team grows to only 32 people, and hiring follows paying seats.", 80, 420, 1040, 70, { size: 18, name: "Plan summary" });
+  data.forEach((r, i) => rows.push(r.map((v, j) => td(v, j ? "right" : "left", i === 3 || i === 6))));
+  s.addTable(rows, { x: I(80), y: I(188), w: I(1040), colW: [470, 142.5, 142.5, 142.5, 142.5].map(I), rowH: I(32), margin: [2, 6, 2, 6], valign: "middle", objectName: "Financial plan table" });
+  para(s, "A 4-year plan: seats grow about 5.1% a month after 2028 to reach 50,000 by end of 2030, matching the 4-year exit. Costs cover the direct team and an outsourced support team for call centres and global support that grows with paying seats. Partners do most of the selling.", 80, 470, 1040, 90, { size: 18, name: "Plan summary" });
 }
 
 // ---------- 09 Use of funds ----------
 {
   const s = newSlide("CONTENT_LIGHT", "Financials", "Use of funds and milestones", "The money carries Mojou to profit", "Lean plan · running costs include cloud, office, legal, audit, tools, travel and 5% contingency · 09");
-  card(s, 80, 188, 242, 200, { navy: true, kicker: "2027–2028 spend", num: "$3.53M", lbl: "Paid for by $2.21M of revenue and $1.32M of the investment", lblSize: 16, pad: 20, name: "Spend" });
-  card(s, 342, 188, 242, 200, { kicker: "Cash reserve", num: "$0.68M", lbl: "Left at the low point, end of 2028: about 3½ months of costs", lblSize: 16, pad: 20, name: "Reserve" });
+  card(s, 80, 188, 242, 200, { navy: true, kicker: "2027–2028 spend", num: "$3.77M", lbl: "Paid for by $2.21M of revenue and $1.56M of the investment", lblSize: 16, pad: 20, name: "Spend" });
+  card(s, 342, 188, 242, 200, { kicker: "Reserve kept throughout", num: "$0.30M+", lbl: "Never below $0.30M (about 3 months of costs); cash flow positive every month from Dec 2028", lblSize: 14, pad: 20, name: "Reserve" });
   const hd = (t, a = "right") => cell(t, { bold: true, color: C.text1, fontSize: F(16), align: a, border: bottom(RULE) });
   const td = (t, a = "right", hl = false) => cell(t, { color: C.text1, fontSize: F(16), align: a, bold: hl, fill: hl ? { color: C.accent6 } : undefined, border: bottom(BORDER) });
   s.addTable([[hd("Two-year spend", "left"), hd("USD"), hd("Share")],
-    [td("Team (12 → 18 people) and running costs", "left"), td("$2.61M"), td("74%")],
-    [td("Marketing to win 15,000 seats", "left"), td("$0.92M"), td("26%")],
-    [td("Total", "left", true), td("$3.53M", "right", true), td("100%", "right", true)]],
-    { x: I(618), y: I(188), w: I(502), colW: [342, 90, 70].map(I), rowH: I(50), margin: [2, 6, 2, 6], valign: "middle", objectName: "Spend table" });
+    [td("Direct team (12 → 18) and running costs", "left"), td("$2.63M"), td("70%")],
+    [td("Support team: call centres, global support", "left"), td("$0.22M"), td("6%")],
+    [td("Marketing to win 15,000 seats", "left"), td("$0.92M"), td("24%")],
+    [td("Total", "left", true), td("$3.77M", "right", true), td("100%", "right", true)]],
+    { x: I(618), y: I(188), w: I(502), colW: [342, 90, 70].map(I), rowH: I(40), margin: [2, 6, 2, 6], valign: "middle", objectName: "Spend table" });
   const mh = (t, a) => cell(t, { bold: true, color: C.text1, fontSize: F(14), align: a, border: bottom(RULE) });
   const md = (t, a) => cell(t, { color: C.text1, fontSize: F(14), align: a, border: bottom(BORDER) });
-  const ms = [["5,000 paying seats (releases tranche 2)", "Dec 2027"], ["15,000 paying seats", "Dec 2028"], ["Profitable year", "2029"], ["Profits cover all losses; $2.0M buy-back possible", "mid-2030"], ["50,000 paying seats (4-year exit point)", "Dec 2030"]];
+  const ms = [["Tranche 1 ($1.0M) at signing; tranche 2 ($1.0M) at 1,500 paying seats", "Jan / Sep 2027"], ["5,000 paying seats", "Dec 2027"], ["15,000 paying seats; cash flow positive every month from here", "Dec 2028"], ["Profitable year; profits cover all losses by Aug 2030", "2029"], ["50,000 paying seats (4-year exit point); $2.0M buy-back possible", "Dec 2030"]];
   s.addTable([[mh("Milestone", "left"), mh("When", "right")], ...ms.map(([a, b]) => [md(a, "left"), md(b, "right")])],
     { x: I(80), y: I(408), w: I(1040), colW: [880, 160].map(I), rowH: I(27), margin: [1, 6, 1, 6], valign: "middle", objectName: "Milestones table" });
 }
@@ -242,14 +248,14 @@ pres.addSection({ title: "Investment" });
 {
   const s = newSlide("CONTENT_LIGHT", "Investment", "The deal", "Up to US$2.0M for 15%", "Month-24 revenue = 15,000 seats × $20 × 85% collected × 12 · 10");
   const xs = [80, 345, 610, 875];
-  [["$2.0M", "All into Mojou: $1.7M in 2027, $0.3M in 2028", true], ["15%", "1,500,000 new shares; JACA keeps 85%"], ["$1.33", "Per share"], ["$11.3M", "Pre-money ($13.3M post-money)"]]
+  [["$2.0M", "$1.0M at signing, $1.0M at 1,500 paying seats", true], ["15%", "1,500,000 new shares; JACA keeps 85%"], ["$1.33", "Per share"], ["$11.3M", "Pre-money ($13.3M post-money)"]]
     .forEach(([n, l, nv], i) => card(s, xs[i], 188, 245, 183, { navy: !!nv, num: n, lbl: l, pad: 20, name: "Deal " + n }));
   label(s, "How the valuation is worked out", 80, 394, 505, C.accent1, 12);
   label(s, "Why it is a good entry price", 616, 394, 504, C.accent1, 12);
   const v = (t, b) => [cell(t, { color: C.text1, fontSize: F(15), border: bottom(BORDER) }), cell(b, { color: C.text1, fontSize: F(15), bold: true, align: "right", border: bottom(BORDER) })];
   s.addTable([v("Investment ÷ stake: $2.0M ÷ 15%", "$13.33M post-money"), v("Less the new money: $13.33M − $2.0M", "$11.33M pre-money"), v("÷ JACA's 8,500,000 existing shares", "$1.333 a share"), v("$2.0M ÷ $1.333 = new shares", "1,500,000"), v("1.5M ÷ 10M total shares", "15% ✓")],
     { x: I(80), y: I(418), w: I(505), colW: [325, 180].map(I), rowH: I(30), margin: [1, 6, 1, 6], valign: "middle", objectName: "Valuation table" });
-  bullets(s, ["$11.3M is only **3.7×** the $3.06M yearly revenue planned at month 24.", "At 7× to 20× (the range in our earlier plan), $2.0M would buy just 3.2% to 8.5%.", "The platform is already built, so the money goes into growth, not development.", "The $0.3M second tranche is paid only after **5,000 paying seats**."],
+  bullets(s, ["$11.3M is only **3.7×** the $3.06M yearly revenue planned at month 24.", "At 7× to 20× (the range in our earlier plan), $2.0M would buy just 3.2% to 8.5%.", "The platform is built, so the money goes into growth.", "The $1.0M second tranche is paid only after **1,500 paying seats**."],
     616, 416, 504, 190, { size: 15, gap: 4, name: "Entry price bullets" });
 }
 
@@ -267,7 +273,8 @@ pres.addSection({ title: "Investment" });
   bullets(s, ["Raising **up to US$2.0M for 15% equity**, with flexibility for smaller commitments on a **pro-rata basis**.",
     "Every investor pays the same **$1.333 a share**: $11.33M pre-money, $13.33M post-money.",
     "Each US$0.5M buys **3.75%**; several investors can combine to fill the round.",
-    "Investor rights on the terms slide apply pro-rata to each investor's stake."], 80, 392, 1040, 190, { size: 18, name: "Flexible investment bullets" });
+    "**Equity follows money paid in**: an investor who pays US$1.0M in year 1 gets 7.5%, even if more is committed. More equity is issued only as each further payment is made.",
+    "Investor rights on the terms slide apply pro-rata to each investor's stake."], 80, 384, 1040, 220, { size: 17, gap: 4, name: "Flexible investment bullets" });
 }
 
 // ---------- 12 Returns ----------
@@ -302,18 +309,19 @@ pres.addSection({ title: "Investment" });
     s.addText("✓", { x: I(80), y: I(y), w: I(20), h: I(24), fontSize: F(15), color: C.accent2, margin: 0, valign: "top", isTextBox: true, objectName: name + " tick" });
     para(s, t, 104, y, 1016, 70, { size: 15, color: LIGHT_ON_DARK, boldColor: PALE, ls: 1.25, name });
   };
-  why("**Mojou is an agentic AI startup for SMEs.** Pulse AI and 200+ AI agents run sales, invoicing, accounts, stock and HR across 20 integrated apps (select what you need), so a 5-person business works like a 500-person one, at $20 a user.", 432, "Why 1");
+  why("**Mojou is an agentic AI startup for SMEs.** Pulse AI and **200+ AI agents** run sales, invoicing, accounts, stock and HR across 20 integrated apps (select what you need), so a 5-person business works like a 500-person one, at $20 a user.", 432, "Why 1");
   why("**AI software sells at a premium.** Salesforce agreed to buy agentic AI startup Cresta for about $2.7B, roughly 27× its yearly revenue (Nov 2026); AMD paid about 29× revenue for Silo AI. Odoo, the closest all-in-one rival, is valued at $8.1B. Platforms like Salesforce and Odoo are natural buyers for an AI platform already serving the $162B SME market.", 490, "Why 2");
 }
 
 // ---------- 12 Terms ----------
 {
   const s = newSlide("CONTENT_DARK", "Investment", "Investor protection and terms", "Terms that protect Mojou investors", "Proposed terms for discussion, to be set in the investment agreement · not legal advice · 13");
-  const o = { size: 17, color: LIGHT_ON_DARK, boldColor: PALE };
-  bullets(s, ["**Money back first** on a sale or closure (1× preference).", "**Tranche 2** ($0.3M) paid only after 5,000 paying seats.", "**Board seat (investor director):** a voice on key decisions such as new shares, big loans and selling the company."], 80, 188, 500, 200, { ...o, name: "Terms left" });
-  bullets(s, ["**Right to invest** in later rounds to keep 15%.", "**Tag-along:** if JACA sells, the investor sells on the same terms.", "**Founder lock-in:** both founders full-time for 4 years.", "**Stake rises to 17.5%** if Mojou has fewer than **15,000 paying seats** at the end of year 3 (2029; plan 27,386)."], 616, 188, 504, 210, { ...o, name: "Terms right" });
-  s.addText([{ text: "Open to discuss ", options: { bold: true, color: C.accent3 } }, { text: "for early investors who commit now: protection if a later round is priced lower, an option to buy more shares at today's $1.33, and a shared timeline for a future exit.", options: { color: LIGHT_ON_DARK } }],
-    { x: I(80), y: I(412), w: I(1040), h: I(60), fontSize: F(17), margin: 0, valign: "top", lineSpacingMultiple: 1.25, isTextBox: true, objectName: "Open to discuss" });
+  const o = { size: 16, gap: 5, color: LIGHT_ON_DARK, boldColor: PALE };
+  bullets(s, ["**Money back first** on a sale or closure (1× preference).", "**Tranche 2** ($1.0M) paid at 1,500 paying seats; equity is issued for each tranche as it is paid.", "**Investor director** for a lead investor of US$1.0M or more: one seat on a 3-person board, founders keep two. Investor consent needed for new shares, big loans and selling the company."], 80, 180, 500, 230, { ...o, name: "Terms left" });
+  bullets(s, ["**Right to invest** in later rounds to keep their stake.", "**Tag-along** only if JACA sells control (over 50%), paired with **drag-along** so founders can deliver a 100% sale.", "**Founder lock-in:** both founders full-time for 4 years.", "**Stake rises by one-sixth** (15% → 17.5% for the full round) if Mojou has fewer than **15,000 paying seats** at the end of year 3 (2029; plan 27,386)."], 616, 180, 504, 240, { ...o, name: "Terms right" });
+  s.addText([{ text: "Open to discuss ", options: { bold: true, color: C.accent3 } }, { text: "for early investors who commit now:", options: { color: LIGHT_ON_DARK } }],
+    { x: I(80), y: I(440), w: I(1040), h: I(26), fontSize: F(17), margin: 0, valign: "top", isTextBox: true, objectName: "Open to discuss" });
+  bullets(s, ["**Protection if a later round is priced lower** (weighted-average anti-dilution).", "**Option to buy more shares at today's $1.333**, up to a total holding of 20% of Mojou.", "**A shared timeline for a future exit**, reviewed by the board each year."], 80, 470, 1040, 110, { size: 16, gap: 3, color: LIGHT_ON_DARK, boldColor: PALE, name: "Open to discuss points" });
 }
 
 // ---------- 13 Close ----------
