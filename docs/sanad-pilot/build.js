@@ -106,9 +106,9 @@ y += 72;
 para("**Targets:** 100% identity/clearance checks before access and 100% accountability in approved muster drills. Gate processing under 2 minutes with valid data. Meal/resource variance within 1%. Keep approved fallback procedures and unrestricted emergency egress.", 51, y, 493, 34, { size: 8 });
 para("**Governance:** Rig management, security, medic, RTSC and Rig Safety Officer retain approval roles. SANAD/Aramco may revise or add workflows. Review KPIs and exceptions to select technologies and confirm benefits before rollout.", 51, y + 36, 493, 26, { size: 8 });
 y += 70;
-H("Savings: a secondary benefit", y);
-stats([["$5,000 a day", "Catering per rig (100 × $50)"], ["SAR 0.20–0.68M", "Verified savings per rig a year"], ["Measured", "Verified in the pilot"]], y + 19, 38);
-para("Safety and security benefits are the priority and are not priced. Savings come from reconciling catering against verified headcount (page 11) and require pilot validation.", 51, y + 63, 493, 22, { size: 7, color: MUTED });
+H("Primary benefits", y);
+stats([["Safety", "Every person accounted for"], ["Security", "Only authorized entry"], ["Tracking", "People, vehicles, assets"], ["Audit", "Paperless digital record"]], y + 19, 38);
+para("Primary benefits on page 11 and technology features on page 12. Catering savings, a secondary benefit, are on page 13.", 51, y + 63, 493, 22, { size: 7, color: MUTED });
 
 // ---------- 03 Fleet screen ----------
 y = page(3, "Next phase / fleet monitoring", "One screen to monitor and control all rigs", 1, "SANAD & SAUDI ARAMCO  /  NEXT-PHASE FLEET MONITORING  /  DECEMBER 2026");
@@ -251,8 +251,67 @@ workflow(10, "F", "Catering and Resource Consumption\nReconciliation", 2, "Camp 
   "No tag/face or no entitlement: no self-service access; manual exception must be justified and logged.",
   ["100% meals/resources logged against verified identity or approved exception.", "0 uncontrolled meal/resource access events.", "Invoice variance within 1% of verified counts."]);
 
-// ---------- 11 Payback ----------
-y = page(11, "Catering savings", "Verified catering savings: a secondary benefit");
+// ---------- 11 Primary benefits ----------
+function card(x, y0, w, h, title, items, accent) {
+  rr(x, y0, w, h, PANEL, { r: 0.05, name: "Card " + title });
+  S.addShape(pres.shapes.RECTANGLE, { x: P(x), y: P(y0 + 10), w: P(3), h: P(18), fill: { color: accent }, line: { type: "none" } });
+  T(title, x + 12, y0 + 11, w - 22, 16, { fontSize: 10, bold: true, color: NAVY });
+  bullets(items, x + 12, y0 + 34, w - 22, h - 40, 7.8);
+}
+y = page(11, "Primary benefits", "Safety, security and tracking come first");
+para("The connected rig makes every person, vehicle and asset on site **known, authorized and accounted for**, in real time and without paperwork. These are the reasons for the solution.", 51, y, 493, 30);
+y += 36;
+stats([["100%", "Identity/clearance checked before access"], ["100%", "Accountability in muster drills"], ["< 10 sec", "Gas alarm to worker alert"], ["< 2 min", "Gate processing with valid data"]], y, 42);
+y += 54;
+const BEN = [
+  ["Safety", RED, ["**Live POB**: every person on the rig is known at all times.", "H2S training, medical clearance and fitness-to-work checked before work-zone entry.", "Gas/H2S alarm reaches workers in under 10 seconds.", "Man-down response started within 3 minutes."]],
+  ["Security", NAVY, ["Only authorized people and vehicles enter: **face, ID and credential**.", "ANPR plate and driver matched against approved bookings.", "Restricted (RED) and H2S (BLACK) zones enforced by role.", "Expired or unmatched credentials denied and escalated."]],
+  ["Real-time tracking", TEAL, ["People by zone: gate, camp, stores, restricted and H2S.", "Vehicles tracked from approach to exit on approved routes.", "Tags, tools and materials issued, returned and reconciled.", "Contractors and visitors tracked for the approved period only."]],
+  ["Emergency mustering", "E08E1A", ["Muster count **reconciled automatically** against live POB.", "Last known zone shown for anyone missing.", "Local POB and muster keep working during network loss.", "Emergency egress is never locked."]],
+  ["Compliance and audit", "6A4FC8", ["**Paperless**: no routine forms or manual logs.", "Every entry, exit, approval and exception logged with time and identity.", "Clearance status stored, not clinical detail.", "Records ready for SANAD, Aramco and RTSC review."]],
+  ["Operational visibility", "2E8B57", ["Rig dashboard and Aramco mobile views.", "Alerts with acknowledge and escalate actions.", "Exceptions reviewed daily by each process owner.", "Fleet-wide control screen in the next phase."]],
+];
+BEN.forEach(([t, c, it], i) => card(51 + (i % 2) * 253, y + Math.floor(i / 2) * 128, 240, 118, t, it, c));
+y += 3 * 128 + 4;
+para("Safety and security benefits are the priority of the pilot and are not priced. Each is measured against the KPI targets in Workflows A–F.", 51, y, 493, 22, { size: 7, color: MUTED });
+
+// ---------- 12 Technology features ----------
+y = page(12, "Technology features", "Technology behind the connected rig");
+para("Field devices feed a **rig edge policy engine** that applies access, safety and resource rules on site, in real time, with or without a network link. Technologies are confirmed per workflow during the pilot.", 51, y, 493, 30);
+y += 38;
+const FEAT = [
+  ["Facial recognition", "Hands-free identity check at gate, camp and restricted zones, matched to the approved roster."],
+  ["ID and credential check", "Name/ID and credential verified at entry. Expired or unmatched records are denied."],
+  ["RFID / BLE tags", "Personnel and asset tags show zone presence, issue and return of tools and materials."],
+  ["ANPR vehicle recognition", "Plate read and driver match against the supplier booking on approach to the gate."],
+  ["LiDAR zone sensing", "Anonymous zone occupancy counts and detection of entry into restricted areas."],
+  ["Gas / H2S integration", "Existing gas detectors trigger alerts, set the BLACK zone state and start muster."],
+  ["Rig edge policy engine", "Applies access and safety rules locally on the rig, in real time, with or without WAN."],
+  ["Rig dashboard and alerts", "Live POB, zones, alerts and exceptions, with acknowledge and escalate actions."],
+  ["Aramco mobile app", "Authorized mobile views of personnel, safety alerts, resources and assets."],
+  ["System integrations", "Approved roster, training, medical, permit, booking and catering systems."],
+  ["Resilient deployment", "Standalone, connected or hybrid. Queued events synchronize after WAN loss."],
+  ["Cybersecurity and privacy", "Segmented networks, encrypted traffic, role-based access and a full audit log."],
+];
+FEAT.forEach(([t, d], i) => {
+  const x = 51 + (i % 3) * 168, yy = y + Math.floor(i / 3) * 112;
+  rr(x, yy, 157, 102, PANEL, { r: 0.06, name: "Feature " + t });
+  S.addText(String(i + 1), { shape: pres.shapes.OVAL, x: P(x + 10), y: P(yy + 10), w: P(16), h: P(16), fill: { color: TEAL }, line: { type: "none" }, fontSize: 7.5, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
+  T(t, x + 10, yy + 32, 140, 14, { fontSize: 9, bold: true, color: NAVY });
+  para(d, x + 10, yy + 49, 140, 50, { size: 7.8 });
+});
+y += 4 * 112 + 8;
+H("How it connects", y);
+const FLOW = [["Field devices", "Face, ID, RFID/BLE, ANPR, LiDAR, gas"], ["Rig edge engine", "Rules, POB, zones, muster"], ["Dashboard and mobile", "Alerts, approvals, views"], ["Integrations and records", "Systems, audit, reports"]];
+FLOW.forEach(([a, b], i) => {
+  const x = 51 + i * 126;
+  rr(x, y + 22, 112, 50, i === 1 ? NAVY : PANEL, { r: 0.08, name: "Flow " + a });
+  T([{ text: a, options: { fontSize: 8.5, bold: true, color: i === 1 ? "FFFFFF" : NAVY, breakLine: true } }, { text: b, options: { fontSize: 7, color: i === 1 ? "D8F0EC" : MUTED } }], x + 8, y + 30, 98, 40);
+  if (i < 3) T("→", x + 112, y + 38, 14, 14, { fontSize: 11, bold: true, color: TEAL, align: "center" });
+});
+
+// ---------- 13 Catering savings ----------
+y = page(13, "Catering savings", "Verified catering savings: a secondary benefit");
 para("**Safety and security are the reason for the solution** and are not priced. Catering reconciliation (Workflow F) gives a measurable saving, shared by Aramco and SANAD. This technical pilot measures it on one rig.", 51, y, 493, 34);
 y += 42;
 H("Catering baseline per rig (from actual invoices)", y);
