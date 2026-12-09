@@ -78,7 +78,7 @@ T("December 2026  |  45-day single-rig pilot", 34, 800, 300, 12, { fontSize: 6.5
 
 // ---------- 02 Overview ----------
 let y = page(2, "Technical pilot design", "A digitally connected drilling rig");
-para("Rig site access, safety and catering automation for SANAD and Saudi Aramco. **Safety and security come first**; verified catering savings are a secondary benefit. This is a technical pilot on one rig. The central monitoring room and unified fleet screen will be provided in the next phase.", 51, y, 493, 36);
+para("Rig site access, safety and catering automation for SANAD and Saudi Aramco. **Safety and security come first**; verified catering savings pay back the cost of the solution. The pilot covers one rig. The central monitoring room and unified fleet screen will be provided in the next phase.", 51, y, 493, 36);
 y += 40;
 stats([["1 rig", "Initial pilot"], ["6 workflows", "Paperless operation"], ["45 days", "Validate before rollout"], ["~100 people", "On site daily (average 90–95)"]], y);
 y += 52;
@@ -106,8 +106,8 @@ y += 72;
 para("**Targets:** 100% identity/clearance checks before access and 100% accountability in approved muster drills. Gate processing under 2 minutes with valid data. Meal/resource variance within 1%. Keep approved fallback procedures and unrestricted emergency egress.", 51, y, 493, 34, { size: 8 });
 para("**Governance:** Rig management, security, medic, RTSC and Rig Safety Officer retain approval roles. SANAD/Aramco may revise or add workflows. Review KPIs and exceptions to select technologies and confirm benefits before rollout.", 51, y + 36, 493, 26, { size: 8 });
 y += 70;
-H("Savings: a secondary benefit", y);
-stats([["$5,000 a day", "Catering per rig (100 × $50)"], ["SAR 0.20–0.68M", "Verified savings per rig a year"], ["Measured", "Verified in the pilot"]], y + 19, 38);
+H("Savings pay back the solution", y);
+stats([["$5,000 a day", "Catering per rig (100 × $50)"], ["SAR 0.20–0.68M", "Verified savings per rig a year"], ["Pays back", "The cost of the solution"]], y + 19, 38);
 para("Safety and security benefits are the priority and are not priced. Savings come from reconciling catering against verified headcount (page 11) and require pilot validation.", 51, y + 63, 493, 22, { size: 7, color: MUTED });
 
 // ---------- 03 Fleet screen ----------
@@ -252,8 +252,8 @@ workflow(10, "F", "Catering and Resource Consumption\nReconciliation", 2, "Camp 
   ["100% meals/resources logged against verified identity or approved exception.", "0 uncontrolled meal/resource access events.", "Invoice variance within 1% of verified counts."]);
 
 // ---------- 11 Payback ----------
-y = page(11, "Catering savings", "Verified catering savings: a secondary benefit");
-para("**Safety and security are the reason for the solution** and are not priced. Catering reconciliation (Workflow F) gives a measurable saving, shared by Aramco and SANAD. This technical pilot measures it on one rig.", 51, y, 493, 34);
+y = page(11, "Payback", "Verified catering savings pay back the solution");
+para("**Safety and security are the reason for the solution** and are not priced. Catering reconciliation (Workflow F) gives a measurable saving that pays back the cost of the solution, shared by Aramco and SANAD.", 51, y, 493, 34);
 y += 42;
 H("Catering baseline per rig (from actual invoices)", y);
 stats([["~100 people", "On site daily (average 90–95)"], ["$50", "Per person per day"], ["$5,000 a day", "About $150K a month"], ["SAR 6.75M", "A year ($1.8M)"]], y + 20, 40);
@@ -283,13 +283,14 @@ S.addTable([
   [td("10%", "left"), td("SAR 0.68M"), td("SAR 68M"), td("SAR 81M")],
 ], { x: P(51), y: P(y + 20), w: P(493), colW: [163, 110, 110, 110].map(P), rowH: P(20), margin: [0, P(6), 0, P(6)], valign: "middle", objectName: "Savings scenarios" });
 y += 112;
-rr(51, y, 493, 82, NAVY, { r: 0.06, name: "Pilot measures box" });
-T("What the pilot measures", 65, y + 12, 465, 14, { fontSize: 10, bold: true, color: "FFFFFF" });
+rr(51, y, 493, 96, NAVY, { r: 0.06, name: "Payback box" });
+T("How the payback works", 65, y + 12, 465, 14, { fontSize: 10, bold: true, color: "FFFFFF" });
 T([{ text: "Every 1% of catering verified saves about SAR 67,500 per rig a year.", options: { fontSize: 8.5, color: "FFFFFF", bold: true, breakLine: true } },
-  { text: "The pilot compares invoiced meals with verified headcount every day for 45 days.", options: { fontSize: 8.5, color: "D8F0EC", breakLine: true } },
-  { text: "The verified result is the basis for any wider rollout decision.", options: { fontSize: 8.5, color: "D8F0EC" } }],
+  { text: "Payback period = solution cost per rig ÷ verified annual saving per rig.", options: { fontSize: 8.5, color: "D8F0EC", breakLine: true } },
+  { text: "Solution cost per rig: [to be confirmed in the commercial offer].", options: { fontSize: 8.5, color: "F5B942", bold: true, breakLine: true } },
+  { text: "The pilot measures the real saving before any wider rollout.", options: { fontSize: 8.5, color: "D8F0EC" } }],
   65, y + 32, 465, 60, { lineSpacingMultiple: 1.3 });
-y += 92;
+y += 106;
 para("$1 = SAR 3.75. Baseline from catering invoices reviewed by the SANAD site team. Illustrative scenarios, not verified savings or confirmed fleet counts. Safety and security benefits are not monetized.", 51, y, 493, 24, { size: 7, color: MUTED });
 
 (async () => {
