@@ -37,10 +37,6 @@ drivers = [
     ("Workflows configured", 6, "Proposal: Workflows A–F"),
     ("Integrated systems", 6, "Proposal: roster, training, medical, permit, booking, catering"),
     ("Authorized mobile app users", 20, "Assumption: rig management, security, medic, RTSC, RSO, Aramco reps"),
-    ("VAT rate (KSA)", 0.15, "Saudi Arabia standard VAT rate"),
-    ("Exchange rate (SAR per USD)", 3.75, "Saudi riyal peg"),
-    ("Import uplift on equipment", 0.20, "Assumption: freight, 5% customs duty, insurance and local distributor margin"),
-    ("Contingency", 0.10, "Assumption: budgetary estimate before site survey"),
 ]
 names = {}
 for i, (d, v, n) in enumerate(drivers):
@@ -50,7 +46,7 @@ for i, (d, v, n) in enumerate(drivers):
     if isinstance(v, float) and v < 1: bas[f"B{r}"].number_format = "0%"
     for c in "ABC": bas[f"{c}{r}"].border = BOX
     names[d.split(" (")[0]] = f"'Quantity Basis'!$B${r}"
-POB, POOL, SPARE, ASSETS, DAYS, VEH, LANES, WF, SYS, USERS, VAT, FX, UPLIFT, CONT = [f"'Quantity Basis'!$B${5+i}" for i in range(14)]
+POB, POOL, SPARE, ASSETS, DAYS, VEH, LANES, WF, SYS, USERS = [f"'Quantity Basis'!$B${5+i}" for i in range(10)]
 
 zr = 5 + len(drivers) + 2
 bas[f"A{zr}"] = "Zone layout used for device counts (from proposal zone model)"; bas[f"A{zr}"].font = F(size=11, bold=True, color=NAVY)
@@ -68,10 +64,10 @@ for i, z in enumerate(zones):
 for c, w in zip("ABC", [42, 52, 62]): bas.column_dimensions[c].width = w
 
 # ---------------- BOQ (with selected models and specifications) ----------------
-cols = ["Item", "Description", "Location / zone", "Workflow", "Selected make / model", "Alternate", "Required specification", "Certification / area", "Unit", "Qty", "Est. unit price (USD)", "Unit rate (SAR)", "Amount (SAR)", "Price basis", "Remarks"]
-widths = [6, 34, 18, 8, 26, 22, 40, 20, 7, 7, 12, 12, 13, 20, 30]
+cols = ["Item", "Description", "Location / zone", "Workflow", "Selected make / model", "Alternate", "Required specification", "Certification / area", "Unit", "Qty", "Remarks"]
+widths = [6, 34, 18, 8, 26, 22, 44, 20, 7, 7, 36]
 boq["A1"] = "Bill of Quantities and Equipment Selection: Connected Rig 45-Day Technical Pilot (single rig)"; boq["A1"].font = F(size=13, bold=True, color=NAVY)
-boq["A2"] = "SANAD & Saudi Aramco  |  Models are a design selection subject to Aramco approved-vendor list, hazardous-area classification and site survey  |  Budgetary estimate, accuracy about ±25%"
+boq["A2"] = "SANAD & Saudi Aramco  |  Models are a design selection subject to Aramco approved-vendor list, hazardous-area classification and site survey  |  Quantities and specifications only"
 boq["A2"].font = F(italic=True, color="5B6B7B")
 for i, (h, w) in enumerate(zip(cols, widths)):
     c = boq.cell(row=4, column=i + 1, value=h); c.font = F(bold=True, color="FFFFFF"); c.fill = HDR
@@ -84,21 +80,6 @@ SAFE = "Safe area"; Z2 = "ATEX/IECEx Zone 2 (II 3G)"; Z1 = "ATEX/IECEx Zone 1 (I
 OUT55 = "Outdoor IP65+; rated to 55 °C or higher, or installed under sunshade canopy"
 TAGQ = f"=ROUNDUP(({POB}+{POOL})*(1+{SPARE}),-1)"
 
-W = "Reseller price (web)"; E = "Estimate"; S_ = "Estimate (services)"; L_ = "Estimate (licence, pilot)"
-PRICE = {
- "A.1": (900, E), "A.2": (2000, W), "A.3": (2000, W), "A.4": (900, E), "A.5": (900, E), "A.6": (2000, W),
- "A.7": (12000, E), "A.8": (6000, E), "A.9": (3500, E), "A.10": (4000, E), "A.11": (400, E),
- "B.1": (1450, W), "B.2": (1000, E), "B.3": (3500, E), "B.4": (900, E), "B.5": (1800, E),
- "C.1": (180, E), "C.2": (120, E), "C.3": (1300, E), "C.4": (6500, E), "C.5": (9000, E), "C.6": (3000, E),
- "C.7": (1800, E), "C.8": (4100, W), "C.9": (800, E),
- "D.1": (9000, E), "D.2": (2000, E), "D.3": (5000, E), "D.4": (400, E), "D.5": (3000, E),
- "E.1": (20000, E + " (Dell base $11,399 + GPU, RAM, storage)"), "E.2": (4000, E), "E.3": (1600, E), "E.4": (4970, W + ", 1-yr bundle"),
- "E.5": (3500, E), "E.6": (500, E), "E.7": (6000, E), "E.8": (8, E + " (supply + install)"), "E.9": (10, E + " (supply + install)"), "E.10": (8000, E),
- "F.1": (3000, E), "F.2": (1400, E), "F.3": (750, E),
- "G.1": (20000, L_), "G.2": (10, L_), "G.3": (0, "Included in B.1"), "G.4": (5000, L_), "G.5": (30, L_), "G.6": (6000, L_),
- "H.1": (15000, S_), "H.2": (10000, S_), "H.3": (35000, S_), "H.4": (4000, S_), "H.5": (3000, S_), "H.6": (12000, S_),
- "H.7": (1500, S_), "H.8": (600, S_), "H.9": (200, S_), "H.10": (6000, S_),
-}
 # (desc, loc, wf, model, alt, spec, cert, unit, qty, remark)
 sections = [
  ("A", "Identity and access control", [
@@ -159,7 +140,7 @@ sections = [
  ("G", "Software and licences (45-day pilot)", [
   ("Rig edge policy engine and platform licence", "Rig", "All", "Solution provider platform", "-", "Access rules, POB, zones, muster, workflows A–F, audit log; runs on edge", "-", "Rig", 1, "Pilot period"),
   ("Face identity licence", "Rig", "All", "Solution provider platform", "-", "Per enrolled identity", "-", "Identity", TAGQ, "Same count as personnel tags"),
-  ("ANPR plate verification", "GREEN – vehicle gate", "A, B", "AXIS License Plate Verifier (in kit B.1)", "-", "Allow/deny list synced from booking system", "-", "Lane", f"={LANES}", "Included with camera kit; enter 0 rate if bundled"),
+  ("ANPR plate verification", "GREEN – vehicle gate", "A, B", "AXIS License Plate Verifier (in kit B.1)", "-", "Allow/deny list synced from booking system", "-", "Lane", f"={LANES}", "Included with camera kit B.1"),
   ("Rig dashboard and alert module", "Rig", "All", "Solution provider platform", "-", "Live POB, zones, alerts; acknowledge/escalate", "-", "Lot", 1, ""),
   ("Mobile app user licence", "Users", "All", "Solution provider platform", "-", "Role-based mobile views", "-", "User", f"={USERS}", ""),
   ("Integration connector", "Systems", "All", "Solution provider platform", "-", "Roster, training, medical, permit, booking, catering; API or file", "-", "Interface", f"={SYS}", "One per approved system"),
@@ -184,13 +165,11 @@ ROWOF = {}
 for code, title, items in sections:
     boq.cell(row=r, column=1, value=code).font = F(bold=True, color=NAVY)
     boq.cell(row=r, column=2, value=title).font = F(bold=True, color=NAVY)
-    for c in range(1, 16): boq.cell(row=r, column=c).fill = SEC
+    for c in range(1, 12): boq.cell(row=r, column=c).fill = SEC
     r += 1; first = r
     for i, (desc, loc, wf, model, alt, spec, cert, unit, qty, note) in enumerate(items):
-        ref = f"{code}.{i+1}"; usd, basis = PRICE[ref]
-        upl = code in "ABCDEF"
-        rate = f"=ROUND(K{r}*{FX}*(1+{UPLIFT}),0)" if upl else f"=ROUND(K{r}*{FX},0)"
-        vals = [ref, desc, loc, wf, model, alt, spec, cert, unit, qty, usd, rate, f"=J{r}*L{r}", basis, note]
+        ref = f"{code}.{i+1}"
+        vals = [ref, desc, loc, wf, model, alt, spec, cert, unit, qty, note]
         for c, v in enumerate(vals, 1):
             cell = boq.cell(row=r, column=c, value=v); cell.font = F(size=8.5); cell.border = BOX; cell.alignment = WRAP
         boq.cell(row=r, column=5).font = F(size=8.5, bold=True, color=NAVY)
@@ -199,16 +178,10 @@ for code, title, items in sections:
         q = boq.cell(row=r, column=10)
         q.font = F(size=8.5, color=GREEN if isinstance(qty, str) else BLUE); q.number_format = "#,##0"; q.alignment = Alignment(horizontal="center", vertical="top")
         for c in (4, 9): boq.cell(row=r, column=c).alignment = Alignment(horizontal="center", vertical="top", wrap_text=True)
-        g = boq.cell(row=r, column=11); g.fill = YEL; g.font = F(size=8.5, color=BLUE); g.number_format = '#,##0;(#,##0);"-"'
-        boq.cell(row=r, column=12).number_format = SAR
-        boq.cell(row=r, column=13).number_format = SAR
         ROWOF[ref] = r
         r += 1
-    boq.cell(row=r, column=12, value=f"Subtotal {code}").font = F(bold=True)
-    s = boq.cell(row=r, column=13, value=f"=SUM(M{first}:M{r-1})"); s.font = F(bold=True); s.number_format = SAR
-    s.border = Border(top=Side(style="thin", color=NAVY))
-    sec_rows[code] = (title, r)
-    r += 2
+    sec_rows[code] = (title, first, r - 1)
+    r += 1
 
 boq.cell(row=r, column=2, value="Excluded from this BOQ").font = F(bold=True, color=NAVY)
 for e in ["Central monitoring room and fleet-wide control screen (next phase)",
@@ -335,37 +308,27 @@ for ref, model, fn, perf, io, env, cert in SP:
 summ.column_dimensions["A"].width = 8; summ.column_dimensions["B"].width = 52; summ.column_dimensions["C"].width = 20; summ.column_dimensions["D"].width = 60
 summ["A1"] = "Connected Rig 45-Day Technical Pilot: Bill of Quantities"; summ["A1"].font = F(size=14, bold=True, color=NAVY)
 summ["A2"] = "SANAD & Saudi Aramco  |  Single rig  |  Based on the Connected Rig pilot proposal (December 2026)"; summ["A2"].font = F(color="5B6B7B")
-for c, h in zip("ABCD", ["Section", "Description", "Amount (SAR)", "Note"]):
+for c, h in zip("ABCD", ["Section", "Description", "Line items", "Main equipment"]):
     summ[f"{c}4"] = h; summ[f"{c}4"].font = F(bold=True, color="FFFFFF"); summ[f"{c}4"].fill = HDR
+MAIN = {"A": "9 face check-in points, turnstile, side gate, ID reader, enrollment", "B": "2 ANPR lanes, driver cameras, barriers, intercom",
+        "C": "150 personnel badges, 200 asset tags, 13 BLE gateways (6 Ex), muster stations", "D": "7 LiDAR zone lines, zone marking, status signs, man-down",
+        "E": "2 edge servers, UPS, PoE switches, firewall, wireless links, cabling", "F": "Workstations, 55-inch display, rugged tablets",
+        "G": "Platform, face identities, dashboard, mobile users, 6 integrations", "H": "Survey, installation, setup, enrollment, training, 45-day support"}
 sr = 5
-for code, (title, row) in sec_rows.items():
+for code, (title, first, last) in sec_rows.items():
     summ[f"A{sr}"] = code; summ[f"B{sr}"] = title
-    summ[f"C{sr}"] = f"=BOQ!M{row}"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].number_format = SAR
+    summ[f"C{sr}"] = f"=COUNTA(BOQ!A{first}:A{last})"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].alignment = Alignment(horizontal="center")
+    summ[f"D{sr}"] = MAIN[code]; summ[f"D{sr}"].font = F(); summ[f"D{sr}"].alignment = WRAP
     for c in "ABCD": summ[f"{c}{sr}"].border = BOX
     summ[f"A{sr}"].font = F(bold=True, color=NAVY); summ[f"B{sr}"].font = F()
     sr += 1
-summ[f"B{sr}"] = "Total before VAT"; summ[f"B{sr}"].font = F(bold=True)
-summ[f"C{sr}"] = f"=SUM(C5:C{sr-1})"; summ[f"C{sr}"].font = F(bold=True); summ[f"C{sr}"].number_format = SAR
-summ[f"B{sr}"] = "Subtotal before contingency"
-summ[f"B{sr+1}"] = "Contingency"; summ[f"B{sr+1}"].font = F()
-summ[f"C{sr+1}"] = f"=C{sr}*{CONT}"; summ[f"C{sr+1}"].number_format = SAR; summ[f"C{sr+1}"].font = F()
-summ[f"D{sr+1}"] = "10% before site survey (Quantity Basis sheet)"; summ[f"D{sr+1}"].font = F(color="5B6B7B")
-summ[f"B{sr+2}"] = "Total before VAT"; summ[f"B{sr+2}"].font = F(bold=True)
-summ[f"C{sr+2}"] = f"=C{sr}+C{sr+1}"; summ[f"C{sr+2}"].number_format = SAR; summ[f"C{sr+2}"].font = F(bold=True)
-summ[f"B{sr+3}"] = "VAT"; summ[f"B{sr+3}"].font = F()
-summ[f"C{sr+3}"] = f"=C{sr+2}*{VAT}"; summ[f"C{sr+3}"].number_format = SAR; summ[f"C{sr+3}"].font = F()
-summ[f"D{sr+3}"] = "15% KSA VAT"; summ[f"D{sr+3}"].font = F(color="5B6B7B")
-summ[f"B{sr+4}"] = "Estimated total (SAR)"; summ[f"B{sr+4}"].font = F(bold=True, color=NAVY, size=10)
-summ[f"C{sr+4}"] = f"=C{sr+2}+C{sr+3}"; summ[f"C{sr+4}"].font = F(bold=True, color=NAVY, size=10); summ[f"C{sr+4}"].number_format = SAR
-summ[f"C{sr+4}"].border = Border(top=Side(style="thin", color=NAVY), bottom=Side(style="double", color=NAVY))
-summ[f"B{sr+5}"] = "Estimated total (USD)"; summ[f"B{sr+5}"].font = F(color="5B6B7B")
-summ[f"C{sr+5}"] = f"=C{sr+4}/{FX}"; summ[f"C{sr+5}"].number_format = '"$"#,##0'; summ[f"C{sr+5}"].font = F(color="5B6B7B")
+summ[f"B{sr}"] = "Total line items"; summ[f"B{sr}"].font = F(bold=True)
+summ[f"C{sr}"] = f"=SUM(C5:C{sr-1})"; summ[f"C{sr}"].font = F(bold=True); summ[f"C{sr}"].alignment = Alignment(horizontal="center")
+summ[f"B{sr+1}"] = "Pricing is not included in this BOQ."; summ[f"B{sr+1}"].font = F(italic=True, color="5B6B7B")
 
-lr = sr + 8
+lr = sr + 4
 summ[f"A{lr}"] = "How to use"; summ[f"A{lr}"].font = F(size=11, bold=True, color=NAVY)
 legend = [
- ("Yellow cells (BOQ column K)", "Estimated unit price in USD. Replace with vendor quotes. SAR rate = USD × 3.75 × (1 + 20% import uplift) for equipment; software and services without uplift. Example: 2 terminals × $900 → SAR 4,050 each → SAR 8,100."),
- ("Accuracy", "Budgetary estimate, about ±25%. Prices marked Reseller price come from web listings (see Sources); all others are estimates to be replaced by vendor quotes."),
  ("Blue numbers", "Hardcoded quantities and drivers taken from the proposal or assumed. Confirm at the site survey."),
  ("Green numbers", "Calculated from the Quantity Basis sheet (POB, visitor pool, lanes, pilot days, users)."),
  ("Ex-rated", "Devices in RED and BLACK zones must carry ATEX/IECEx certification for the rig's hazardous-area classification."),
@@ -378,7 +341,6 @@ for i, (a, b) in enumerate(legend):
     summ[f"C{lr+1+i}"] = b; summ.merge_cells(f"C{lr+1+i}:D{lr+1+i}")
     summ[f"C{lr+1+i}"].font = F(); summ[f"C{lr+1+i}"].alignment = WRAP
     summ.row_dimensions[lr+1+i].height = 36
-summ["A" + str(lr+1)].fill = YEL
 
 for ws in (summ, des, boq, spx, bas, src):
     ws.sheet_view.showGridLines = False

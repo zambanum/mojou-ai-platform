@@ -108,10 +108,108 @@ para("**Governance:** Rig management, security, medic, RTSC and Rig Safety Offic
 y += 70;
 H("Primary benefits", y);
 stats([["Safety", "Every person accounted for"], ["Security", "Only authorized entry"], ["Tracking", "People, vehicles, assets"], ["Audit", "Paperless digital record"]], y + 19, 38);
-para("Primary benefits on page 11 and technology features on page 12. Catering savings, a secondary benefit, are on page 13.", 51, y + 63, 493, 22, { size: 7, color: MUTED });
+para("Zone layout on page 3. Primary benefits on page 12 and technology features on page 13. Catering savings, a secondary benefit, are on page 14.", 51, y + 63, 493, 22, { size: 7, color: MUTED });
 
-// ---------- 03 Fleet screen ----------
-y = page(3, "Next phase / fleet monitoring", "One screen to monitor and control all rigs", 1, "SANAD & SAUDI ARAMCO  /  NEXT-PHASE FLEET MONITORING  /  DECEMBER 2026");
+// ---------- 03 Zone layout ----------
+y = page(3, "Zone layout", "How the rig site is zoned and monitored");
+para("Schematic, not to scale. Only the site entrance has physical gates. Every zone inside the site is **gateless**: marked on the ground in its colour and watched by BLE badges and LiDAR lines at each entry.", 51, y, 493, 26, { size: 8 });
+{
+  const box = (x, yy, w, h, fill, line, name, dash) => S.addShape(pres.shapes.RECTANGLE, { x: P(x), y: P(yy), w: P(w), h: P(h), fill: fill ? { color: fill } : { type: "none" }, line: { color: line, width: dash ? 1.25 : 1, dashType: dash ? "dash" : "solid" }, objectName: name });
+  const face = (x, yy) => S.addText("F", { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.2, x: P(x), y: P(yy), w: P(13), h: P(13), fill: { color: TEAL }, line: { color: "FFFFFF", width: 0.75 }, fontSize: 7, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, objectName: "Face check-in" });
+  const ble = (x, yy, ex) => S.addText(ex ? "Ex" : "B", { shape: pres.shapes.OVAL, x: P(x), y: P(yy), w: P(13), h: P(13), fill: { color: ex ? "FFFFFF" : NAVY }, line: { color: ex ? "D0303A" : NAVY, width: 1.25, dashType: ex === 2 ? "dash" : "solid" }, fontSize: ex ? 5.5 : 6.5, bold: true, color: ex ? "D0303A" : "FFFFFF", align: "center", valign: "middle", margin: 0, objectName: ex ? "Ex BLE gateway" : "BLE gateway" });
+  const lidar = (x1, y1, x2, y2) => S.addShape(pres.shapes.LINE, { x: P(Math.min(x1, x2)), y: P(Math.min(y1, y2)), w: P(Math.abs(x2 - x1)), h: P(Math.abs(y2 - y1)), line: { color: "00A3E0", width: 3, dashType: "sysDash" }, objectName: "LiDAR zone line" });
+  const muster = (x, yy) => S.addText("M", { shape: pres.shapes.OVAL, x: P(x), y: P(yy), w: P(22), h: P(22), fill: { color: "2E8B57" }, line: { color: "FFFFFF", width: 1 }, fontSize: 9, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, objectName: "Muster point" });
+  const bar = (x, yy, w = 18) => S.addShape(pres.shapes.RECTANGLE, { x: P(x), y: P(yy), w: P(w), h: P(4), fill: { color: "1F2D44" }, line: { type: "none" }, objectName: "Gate / barrier" });
+  const lbl = (t, x, yy, w, h, o = {}) => T(t, x, yy, w, h, { fontSize: 6.5, color: BODY, ...o });
+  const zt = (t, x, yy, w, c) => T(t, x, yy, w, 10, { fontSize: 7.5, bold: true, color: c });
+
+  const top = 134;
+  box(51, top, 493, 470, null, NAVY, "Site perimeter", true);
+  lbl("SITE PERIMETER (FENCED)", 344, top + 3, 196, 9, { fontSize: 6, bold: true, color: MUTED, align: "right" });
+  muster(68, top + 6); lbl("Muster point 1", 93, top + 12, 70, 9);
+
+  // AMBER stores
+  box(66, 172, 170, 136, "FFF1DE", "E08E1A", "AMBER zone");
+  zt("AMBER – Stores", 74, 178, 150, "B8650A");
+  lbl("Issue counter: face check-in links\nevery item to a person\nAsset tags on tools and materials", 74, 192, 150, 34);
+  face(90, 240); lbl("Counter", 106, 243, 50, 9);
+  ble(80, 280); ble(200, 186);
+  lidar(236, 266, 236, 292); lbl("Entry", 205, 272, 28, 9, { align: "right" });
+
+  // CAMP
+  box(66, 322, 170, 176, "EEE9FA", "6A4FC8", "CAMP zone");
+  zt("CAMP – Dining / accommodation", 74, 328, 160, "5A3FB0");
+  lbl("Dining entry: 2 face check-in for meals\nMedic room: fitness-to-work check", 74, 342, 160, 22);
+  face(200, 372); face(200, 388); lbl("Dining entry", 140, 381, 57, 9, { align: "right" });
+  lidar(236, 368, 236, 404);
+  face(84, 420); lbl("Medic", 100, 423, 40, 9);
+  ble(80, 470); ble(150, 440); ble(208, 470);
+  lidar(130, 498, 166, 498); lbl("Camp entry", 168, 486, 50, 9);
+
+  // Walkway
+  box(246, 172, 22, 326, "F1F4F6", "D5DEE3", "Safe walkway");
+  T("WALKWAY", 227, 462, 60, 10, { fontSize: 6, bold: true, color: MUTED, align: "center", rotate: 270 });
+
+  // RED
+  box(278, 172, 250, 326, "FBE3E4", "D0303A", "RED zone");
+  zt("RED – Rig floor and work zones", 420, 178, 104, "B0202A");
+  lbl("Hazardous area. Gateless:\nbadge + LiDAR at every entry;\nuncleared entry alerts RSO", 420, 200, 104, 34, { align: "left" });
+  ble(320, 300, 1); ble(470, 300, 1); ble(320, 440, 1); ble(470, 440, 1);
+  lbl("Zone 2 Ex BLE gateways", 352, 372, 110, 9, { align: "center", color: "B0202A" });
+  // RED entries from walkway
+  face(250, 316); lidar(278, 310, 278, 338); lbl("Entry 1", 284, 319, 40, 9);
+  face(250, 420); lidar(278, 414, 278, 442); lbl("Entry 2", 284, 423, 40, 9);
+  lidar(390, 498, 426, 498); lbl("Equipment entry: badge + LiDAR", 340, 486, 130, 9, { align: "center" });
+
+  // BLACK inside RED, entry from walkway
+  box(278, 172, 132, 96, "34435A", "1F2D44", "BLACK zone");
+  zt("BLACK – H2S area", 286, 178, 118, "FFFFFF");
+  lbl("Well centre. H2S training,\nrole and permit checked", 286, 192, 118, 22, { color: "E2E8F0" });
+  ble(300, 228, 2); ble(360, 228, 2);
+  lbl("Zone 1 option", 316, 246, 60, 9, { color: "FFFFFF", fontSize: 6 });
+  face(250, 206); lidar(278, 200, 278, 228);
+
+  // GREEN entrance
+  box(66, 520, 200, 76, "E3F3E8", "2E8B57", "GREEN pedestrian gate");
+  zt("GREEN – Pedestrian gate", 74, 526, 190, "1F6B3F");
+  lbl("Turnstile + side gate (only physical gate)\nSecurity office: ID reader, enrollment,\nedge servers, dashboard", 74, 540, 190, 32);
+  bar(110, 590, 22); face(90, 577); face(140, 577); ble(240, 526); ble(240, 576);
+  box(278, 520, 150, 76, "E3F3E8", "2E8B57", "GREEN vehicle gate");
+  zt("GREEN – Vehicle gate", 286, 526, 140, "1F6B3F");
+  lbl("2 lanes: ANPR camera, driver\ncamera and barrier per lane\nDriver check: handheld", 286, 540, 140, 32);
+  bar(300, 590, 30); bar(370, 590, 30);
+  muster(470, 548); lbl("Muster point 2", 448, 574, 70, 9, { align: "center" });
+
+  // access road
+  S.addShape(pres.shapes.LINE, { x: P(121), y: P(604), w: 0, h: P(18), line: { color: MUTED, width: 1.5, beginArrowType: "triangle" }, objectName: "Pedestrian access" });
+  S.addShape(pres.shapes.LINE, { x: P(353), y: P(604), w: 0, h: P(18), line: { color: MUTED, width: 1.5, beginArrowType: "triangle" }, objectName: "Vehicle access" });
+  lbl("Pedestrians", 128, 610, 60, 9, { color: MUTED }); lbl("Access road (vehicles)", 360, 610, 100, 9, { color: MUTED });
+
+  // legend
+  const ly = 630;
+  rr(51, ly, 493, 58, PANEL, { r: 0.08, name: "Legend" });
+  T("Legend", 61, ly + 6, 60, 10, { fontSize: 7.5, bold: true, color: NAVY });
+  const L = [
+    [() => face(61, ly + 21), "Face check-in point (9)"],
+    [() => ble(61, ly + 39), "BLE gateway, safe area (7)"],
+    [() => ble(220, ly + 21, 1), "Ex BLE gateway, Zone 2 (4)"],
+    [() => ble(220, ly + 39, 2), "Ex BLE gateway, Zone 1 option (2)"],
+    [() => lidar(375, ly + 27, 397, ly + 27), "LiDAR zone line (7)"],
+    [() => muster(381, ly + 34), "Muster point (2)"],
+  ];
+  const lp = [[79, ly + 23], [79, ly + 41], [238, ly + 23], [238, ly + 41], [403, ly + 23], [405, ly + 40]];
+  L.forEach(([draw, t], i) => { draw(); lbl(t, lp[i][0], lp[i][1], 135, 10, { fontSize: 7 }); });
+  bar(470, ly + 9, 18); lbl("Gate / barrier", 492, ly + 6, 50, 9, { fontSize: 6.5 });
+
+  bullets([
+    "**Zones are gateless.** Badges show which zone each person is in; LiDAR counts every crossing and flags anyone without an authorized badge.",
+    "**Face check-in** at zone entries confirms the person matches the badge. Uncleared entry alerts the RSO and supervisor at once.",
+    "**No electronics without Ex certification inside classified areas.** Final positions follow the site survey and the rig's area classification drawing.",
+  ], 51, 698, 493, 90, 7.5);
+}
+
+// ---------- 04 Fleet screen ----------
+y = page(4, "Next phase / fleet monitoring", "One screen to monitor and control all rigs", 1, "SANAD & SAUDI ARAMCO  /  NEXT-PHASE FLEET MONITORING  /  DECEMBER 2026");
 para("A single dashboard in the central monitoring room will bring all connected rigs into one view, with controls for approved operational workflows and drill-down to each rig.", 51, y, 493, 24);
 y += 30;
 rr(51, y, 493, 26, "D8F0EC", { r: 0.12 });
@@ -154,7 +252,7 @@ H("Next-phase delivery", y);
 para("The central monitoring room and unified fleet screen will be provided in the next phase, after the single-rig pilot. Each rig retains local access decisions, POB/muster and emergency response. Fleet connection follows approved network and cybersecurity requirements.", 51, y + 18, 493, 40, { size: 7.5 });
 
 // ---------- 04 Mobile ----------
-y = page(4, "Mobile visibility", "Aramco mobile application views");
+y = page(5, "Mobile visibility", "Aramco mobile application views");
 para("Proposed mobile interface for authorized Aramco users. Screens use representative sample data; final fields and permissions will be agreed during the pilot.", 51, y, 493, 24);
 y += 44;
 function phone(x, title, items) {
@@ -220,32 +318,32 @@ function workflow(num, letter, title, lines, owner, stages, extra, exception, kp
 }
 const PAPERLESS = ["Paperless operating note", "This workflow is designed for seamless digital operation using facial recognition, tags and platform approvals, with zero routine physical handling of forms or manual paperwork during normal operations."];
 
-workflow(5, "A", "Vehicle and Delivery Access Control", 1, "Rig Logistics Coordinator",
+workflow(6, "A", "Vehicle and Delivery Access Control", 1, "Rig Logistics Coordinator",
   ["Supplier booking and expected load registration.", "Vehicle approach monitoring and gate arrival.", "ANPR plate read and driver facial-recognition match.", "Vehicle safety check and entry decision.", "Movement only in approved route / zone.", "Exit read, reconciliation and closure."],
   [["Daily volume", "Between **5 and 40 trucks and other vehicles** enter and exit each rig a day, depending on operations. Every vehicle is booked, identified and closed out, so no unauthorized vehicle or load reaches the rig.", true], PAPERLESS],
   "No booking or no identity match: hold outside and escalate to security.",
   ["0 unbooked vehicles admitted.", "100% booking/identity match before entry.", "100% delivery record matched to approved order."]);
-workflow(6, "B", "Driver Access and Rest Compliance", 1, "Site Security Supervisor",
+workflow(7, "B", "Driver Access and Rest Compliance", 1, "Site Security Supervisor",
   ["Receive licence, H2S card and visit details before arrival.", "Face and credential check at the gate.", "Review rest/drive-time condition where applicable.", "Issue restricted access credential.", "Log meals only for drivers who wait on site; drop-off drivers are not entitled.", "Return credential and close visit on exit."],
   [PAPERLESS],
   "Expired papers, failed face match or insufficient rest: deny or defer access.",
   ["0 drivers admitted with expired or unmatched records.", "100% facial / credential match before access.", "100% issued tags returned or reconciled."]);
-workflow(7, "C", "Rig Crew Access and Fitness-to-Work Control", 1, "Rig Manager",
+workflow(8, "C", "Rig Crew Access and Fitness-to-Work Control", 1, "Rig Manager",
   ["Load crew roster in advance.", "Verify face and credential at arrival.", "Confirm H2S and medical validity.", "Complete fit-to-work / medic checkpoint where required.", "Monitor gateless work-zone entry by role and zone.", "Close shift and update POB status at departure."],
   [PAPERLESS],
   "Expired medical or H2S status: no entry until resolved. Alarm condition: muster and reconcile immediately.",
   ["100% POB matches drill count.", "0 crew in controlled zones with expired medical/H2S status.", "Man-down response initiated within 3 minutes."]);
-workflow(8, "D", "Contractor and Visitor Authorization", 1, "Rig Medic and RTSC",
+workflow(9, "D", "Contractor and Visitor Authorization", 1, "Rig Medic and RTSC",
   ["Receive ID, work order and host approval.", "Issue limited credential for entry point and camp.", "Complete medic-room health review if required.", "Complete H2S induction / test and any permit prerequisites.", "Open only approved work zones for the approved period.", "Return tag and produce visit completion record."],
   [PAPERLESS],
   "Unfit or failed induction: no work-zone access.",
   ["0 people in work zones without H2S authorization.", "Medic check completed within 20 minutes per person.", "100% work-zone access aligned with approved work order / permit."]);
-workflow(9, "E", "Emergency Mustering and Incident\nAccountability", 2, "Rig Safety Officer",
+workflow(10, "E", "Emergency Mustering and Incident\nAccountability", 2, "Rig Safety Officer",
   ["Rig raises the emergency; muster starts from dashboard or mobile.", "Workers receive alerts and move to safe muster points.", "Readers and roster reconcile count at muster.", "System shows last known zone for missing persons.", "Response team investigates under approved safety procedures.", "All-clear issued only after accountability is complete."],
   [PAPERLESS],
   "If network is unavailable, revert to paper POB list and roll call. Emergency egress is never locked.",
   ["100% personnel accounted for in drills.", "0 persons still missing after approved reconciliation period, unless escalated as active incident.", "Muster alert to all tagged workers within 10 seconds."]);
-workflow(10, "F", "Catering and Resource Consumption\nReconciliation", 2, "Camp Boss",
+workflow(11, "F", "Catering and Resource Consumption\nReconciliation", 2, "Camp Boss",
   ["Verify only authorized people on POB are entitled to consume subsidized resources.", "Record entry by face and/or credential at dining/resource access points.", "Flag duplicate, second or out-of-policy consumption attempts.", "Forecast next-day quantities from actual occupancy and planned movements.", "Issue monthly consumption statement to Aramco / SANAD.", "Reconcile supplier invoice with verified consumption records."],
   [["Catering baseline (per rig, from actual invoices)", "About **100 people × $50 a day = $5,000 a day**, about $150K a month. Aramco pays about $50K (1/3), SANAD about $100K (2/3). Outsiders taking free meals is not an observed issue, so the focus is billing and ordering against verified headcount.", true], PAPERLESS],
   "No tag/face or no entitlement: no self-service access; manual exception must be justified and logged.",
@@ -258,7 +356,7 @@ function card(x, y0, w, h, title, items, accent) {
   T(title, x + 12, y0 + 11, w - 22, 16, { fontSize: 10, bold: true, color: NAVY });
   bullets(items, x + 12, y0 + 34, w - 22, h - 40, 7.8);
 }
-y = page(11, "Primary benefits", "Safety, security and tracking come first");
+y = page(12, "Primary benefits", "Safety, security and tracking come first");
 para("The connected rig makes every person, vehicle and asset on site **known, authorized and accounted for**, in real time and without paperwork. These are the reasons for the solution.", 51, y, 493, 30);
 y += 36;
 stats([["100%", "Identity/clearance checked before access"], ["100%", "Accountability in muster drills"], ["< 10 sec", "Muster alert to workers"], ["< 2 min", "Gate processing with valid data"]], y, 42);
@@ -276,7 +374,7 @@ y += 3 * 128 + 4;
 para("Safety and security benefits are the priority of the pilot and are not priced. Each is measured against the KPI targets in Workflows A–F.", 51, y, 493, 22, { size: 7, color: MUTED });
 
 // ---------- 12 Technology features ----------
-y = page(12, "Technology features", "Technology behind the connected rig");
+y = page(13, "Technology features", "Technology behind the connected rig");
 para("Field devices feed a **rig edge policy engine** that applies access, safety and resource rules on site, in real time, with or without a network link. Technologies are confirmed per workflow during the pilot.", 51, y, 493, 30);
 y += 38;
 const FEAT = [
@@ -311,7 +409,7 @@ FLOW.forEach(([a, b], i) => {
 });
 
 // ---------- 13 Catering savings ----------
-y = page(13, "Catering savings", "Verified catering savings: a secondary benefit");
+y = page(14, "Catering savings", "Verified catering savings: a secondary benefit");
 para("**Safety and security are the reason for the solution** and are not priced. Catering reconciliation (Workflow F) gives a measurable saving, shared by Aramco and SANAD. This technical pilot measures it on one rig.", 51, y, 493, 34);
 y += 42;
 H("Catering baseline per rig (from actual invoices)", y);
