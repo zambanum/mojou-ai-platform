@@ -83,7 +83,7 @@ y += 40;
 stats([["1 rig", "Initial pilot"], ["6 workflows", "Paperless operation"], ["45 days", "Validate before rollout"], ["~100 people", "On site daily (average 90–95)"]], y);
 y += 52;
 H("Safety and security first", y);
-para("Only authorized personnel enter the rig. Verify name/ID, face and credential at entry. Check H2S training, medical clearance and role authorization before work-zone access. Keep one personnel-on-board (POB) record for access, emergency muster, meals and controlled resources, so every person is accounted for in an emergency. Record asset issue, return and material exit.", 51, y + 18, 493, 50);
+para("Only authorized personnel enter the rig. Verify name/ID, face and credential at entry. Zones inside the rig are **gateless**: badges and LiDAR detect every entry and check H2S training, medical clearance and role, alerting the RSO at once if someone is not cleared. Keep one personnel-on-board (POB) record for access, emergency muster, meals and controlled resources, so every person is accounted for in an emergency. Record asset issue, return and material exit.", 51, y + 18, 493, 50);
 y += 76;
 H("Technology and deployment", y);
 T("Field to platform", 51, y + 19, 235, 11, { fontSize: 8, bold: true, color: NAVY });
@@ -231,7 +231,7 @@ workflow(6, "B", "Driver Access and Rest Compliance", 1, "Site Security Supervis
   "Expired papers, failed face match or insufficient rest: deny or defer access.",
   ["0 drivers admitted with expired or unmatched records.", "100% facial / credential match before access.", "100% issued tags returned or reconciled."]);
 workflow(7, "C", "Rig Crew Access and Fitness-to-Work Control", 1, "Rig Manager",
-  ["Load crew roster in advance.", "Verify face and credential at arrival.", "Confirm H2S and medical validity.", "Complete fit-to-work / medic checkpoint where required.", "Authorize work-zone entry by role and zone.", "Close shift and update POB status at departure."],
+  ["Load crew roster in advance.", "Verify face and credential at arrival.", "Confirm H2S and medical validity.", "Complete fit-to-work / medic checkpoint where required.", "Monitor gateless work-zone entry by role and zone.", "Close shift and update POB status at departure."],
   [PAPERLESS],
   "Expired medical or H2S status: no entry until resolved. Alarm condition: muster and reconcile immediately.",
   ["100% POB matches drill count.", "0 crew in controlled zones with expired medical/H2S status.", "Man-down response initiated within 3 minutes."]);
@@ -265,7 +265,7 @@ stats([["100%", "Identity/clearance checked before access"], ["100%", "Accountab
 y += 54;
 const BEN = [
   ["Safety", RED, ["**Live POB**: every person on the rig is known at all times.", "H2S training, medical clearance and fitness-to-work checked before work-zone entry.", "Muster alert reaches every tagged worker in under 10 seconds.", "Man-down response started within 3 minutes."]],
-  ["Security", NAVY, ["Only authorized people and vehicles enter: **face, ID and credential**.", "ANPR plate and driver matched against approved bookings.", "Restricted (RED) and H2S (BLACK) zones enforced by role.", "Expired or unmatched credentials denied and escalated."]],
+  ["Security", NAVY, ["Only authorized people and vehicles enter: **face, ID and credential**.", "ANPR plate and driver matched against approved bookings.", "Gateless RED and BLACK zones: uncleared entry alerts the RSO at once.", "Expired or unmatched credentials denied and escalated."]],
   ["Real-time tracking", TEAL, ["People by zone: gate, camp, stores, restricted and H2S.", "Vehicles tracked from approach to exit on approved routes.", "Tags, tools and materials issued, returned and reconciled.", "Contractors and visitors tracked for the approved period only."]],
   ["Emergency mustering", "E08E1A", ["Muster count **reconciled automatically** against live POB.", "Last known zone shown for anyone missing.", "Local POB and muster keep working during network loss.", "Emergency egress is never locked."]],
   ["Compliance and audit", "6A4FC8", ["**Paperless**: no routine forms or manual logs.", "Every entry, exit, approval and exception logged with time and identity.", "Clearance status stored, not clinical detail.", "Records ready for SANAD, Aramco and RTSC review."]],
@@ -284,7 +284,7 @@ const FEAT = [
   ["ID and credential check", "Name/ID and credential verified at entry. Expired or unmatched records are denied."],
   ["RFID / BLE tags", "Personnel and asset tags show zone presence, issue and return of tools and materials."],
   ["ANPR vehicle recognition", "Plate read and driver match against the supplier booking on approach to the gate."],
-  ["LiDAR zone sensing", "Anonymous zone occupancy counts and detection of entry into restricted areas."],
+  ["LiDAR zone sensing", "Virtual line at each gateless zone entry counts crossings and flags anyone without an authorized badge."],
   ["Muster and emergency alerts", "One trigger from dashboard or mobile starts muster and alerts every tagged worker."],
   ["Rig edge policy engine", "Applies access and safety rules locally on the rig, in real time, with or without WAN."],
   ["Rig dashboard and alerts", "Live POB, zones, alerts and exceptions, with acknowledge and escalate actions."],
