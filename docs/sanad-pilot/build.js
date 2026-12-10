@@ -87,7 +87,7 @@ para("Only authorized personnel enter the rig. Verify name/ID, face and credenti
 y += 76;
 H("Technology and deployment", y);
 T("Field to platform", 51, y + 19, 235, 11, { fontSize: 8, bold: true, color: NAVY });
-para("Face readers, ANPR, RFID/BLE, LiDAR and gas inputs feed a rig edge policy engine. Rig dashboards and authorized mobile views show events, zone occupancy and exceptions. Connect approved roster, training, medical, permit, booking and catering systems.", 51, y + 30, 238, 62, { size: 8 });
+para("Face readers, ANPR, RFID/BLE and LiDAR inputs feed a rig edge policy engine. Rig dashboards and authorized mobile views show events, zone occupancy and exceptions. Connect approved roster, training, medical, permit, booking and catering systems.", 51, y + 30, 238, 62, { size: 8 });
 T("Resilience and data controls", 309, y + 19, 235, 11, { fontSize: 8, bold: true, color: NAVY });
 para("Standalone, connected or hybrid deployment. Keep local POB/muster and access policies during WAN loss, then synchronize queued events. Segment networks, encrypt traffic, restrict access and audit activity. Store clearance status rather than clinical detail.", 309, y + 30, 235, 62, { size: 8 });
 y += 98;
@@ -241,10 +241,10 @@ workflow(8, "D", "Contractor and Visitor Authorization", 1, "Rig Medic and RTSC"
   "Unfit or failed induction: no work-zone access.",
   ["0 people in work zones without H2S authorization.", "Medic check completed within 20 minutes per person.", "100% work-zone access aligned with approved work order / permit."]);
 workflow(9, "E", "Emergency Mustering and Incident\nAccountability", 2, "Rig Safety Officer",
-  ["Alarm initiated by gas, fire or emergency input.", "Workers receive alerts and move to safe muster points.", "Readers and roster reconcile count at muster.", "System shows last known zone for missing persons.", "Response team investigates under approved safety procedures.", "All-clear issued only after accountability is complete."],
+  ["Rig raises the emergency; muster starts from dashboard or mobile.", "Workers receive alerts and move to safe muster points.", "Readers and roster reconcile count at muster.", "System shows last known zone for missing persons.", "Response team investigates under approved safety procedures.", "All-clear issued only after accountability is complete."],
   [PAPERLESS],
   "If network is unavailable, revert to paper POB list and roll call. Emergency egress is never locked.",
-  ["100% personnel accounted for in drills.", "0 persons still missing after approved reconciliation period, unless escalated as active incident.", "Gas alarm to worker alert under 10 seconds."]);
+  ["100% personnel accounted for in drills.", "0 persons still missing after approved reconciliation period, unless escalated as active incident.", "Muster alert to all tagged workers within 10 seconds."]);
 workflow(10, "F", "Catering and Resource Consumption\nReconciliation", 2, "Camp Boss",
   ["Verify only authorized people on POB are entitled to consume subsidized resources.", "Record entry by face and/or credential at dining/resource access points.", "Flag duplicate, second or out-of-policy consumption attempts.", "Forecast next-day quantities from actual occupancy and planned movements.", "Issue monthly consumption statement to Aramco / SANAD.", "Reconcile supplier invoice with verified consumption records."],
   [["Catering baseline (per rig, from actual invoices)", "About **100 people × $50 a day = $5,000 a day**, about $150K a month. Aramco pays about $50K (1/3), SANAD about $100K (2/3). Outsiders taking free meals is not an observed issue, so the focus is billing and ordering against verified headcount.", true], PAPERLESS],
@@ -261,10 +261,10 @@ function card(x, y0, w, h, title, items, accent) {
 y = page(11, "Primary benefits", "Safety, security and tracking come first");
 para("The connected rig makes every person, vehicle and asset on site **known, authorized and accounted for**, in real time and without paperwork. These are the reasons for the solution.", 51, y, 493, 30);
 y += 36;
-stats([["100%", "Identity/clearance checked before access"], ["100%", "Accountability in muster drills"], ["< 10 sec", "Gas alarm to worker alert"], ["< 2 min", "Gate processing with valid data"]], y, 42);
+stats([["100%", "Identity/clearance checked before access"], ["100%", "Accountability in muster drills"], ["< 10 sec", "Muster alert to workers"], ["< 2 min", "Gate processing with valid data"]], y, 42);
 y += 54;
 const BEN = [
-  ["Safety", RED, ["**Live POB**: every person on the rig is known at all times.", "H2S training, medical clearance and fitness-to-work checked before work-zone entry.", "Gas/H2S alarm reaches workers in under 10 seconds.", "Man-down response started within 3 minutes."]],
+  ["Safety", RED, ["**Live POB**: every person on the rig is known at all times.", "H2S training, medical clearance and fitness-to-work checked before work-zone entry.", "Muster alert reaches every tagged worker in under 10 seconds.", "Man-down response started within 3 minutes."]],
   ["Security", NAVY, ["Only authorized people and vehicles enter: **face, ID and credential**.", "ANPR plate and driver matched against approved bookings.", "Restricted (RED) and H2S (BLACK) zones enforced by role.", "Expired or unmatched credentials denied and escalated."]],
   ["Real-time tracking", TEAL, ["People by zone: gate, camp, stores, restricted and H2S.", "Vehicles tracked from approach to exit on approved routes.", "Tags, tools and materials issued, returned and reconciled.", "Contractors and visitors tracked for the approved period only."]],
   ["Emergency mustering", "E08E1A", ["Muster count **reconciled automatically** against live POB.", "Last known zone shown for anyone missing.", "Local POB and muster keep working during network loss.", "Emergency egress is never locked."]],
@@ -285,7 +285,7 @@ const FEAT = [
   ["RFID / BLE tags", "Personnel and asset tags show zone presence, issue and return of tools and materials."],
   ["ANPR vehicle recognition", "Plate read and driver match against the supplier booking on approach to the gate."],
   ["LiDAR zone sensing", "Anonymous zone occupancy counts and detection of entry into restricted areas."],
-  ["Gas / H2S integration", "Existing gas detectors trigger alerts, set the BLACK zone state and start muster."],
+  ["Muster and emergency alerts", "One trigger from dashboard or mobile starts muster and alerts every tagged worker."],
   ["Rig edge policy engine", "Applies access and safety rules locally on the rig, in real time, with or without WAN."],
   ["Rig dashboard and alerts", "Live POB, zones, alerts and exceptions, with acknowledge and escalate actions."],
   ["Aramco mobile app", "Authorized mobile views of personnel, safety alerts, resources and assets."],
@@ -302,7 +302,7 @@ FEAT.forEach(([t, d], i) => {
 });
 y += 4 * 112 + 8;
 H("How it connects", y);
-const FLOW = [["Field devices", "Face, ID, RFID/BLE, ANPR, LiDAR, gas"], ["Rig edge engine", "Rules, POB, zones, muster"], ["Dashboard and mobile", "Alerts, approvals, views"], ["Integrations and records", "Systems, audit, reports"]];
+const FLOW = [["Field devices", "Face, ID, RFID/BLE, ANPR, LiDAR"], ["Rig edge engine", "Rules, POB, zones, muster"], ["Dashboard and mobile", "Alerts, approvals, views"], ["Integrations and records", "Systems, audit, reports"]];
 FLOW.forEach(([a, b], i) => {
   const x = 51 + i * 126;
   rr(x, y + 22, 112, 50, i === 1 ? NAVY : PANEL, { r: 0.08, name: "Flow " + a });

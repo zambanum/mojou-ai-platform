@@ -60,7 +60,7 @@ zones = [("GREEN – Gate", "Pedestrian gate (in/out), vehicle gate (2 lanes), s
          ("CAMP – Dining / camp", "Dining entry, camp reception", "Safe area"),
          ("AMBER – Stores", "Stores counter / issue point", "Safe area"),
          ("RED – Restricted", "Rig floor / work-zone entries (2), medic checkpoint", "Hazardous area: Ex-rated (ATEX/IECEx) devices"),
-         ("BLACK – H2S state", "H2S zone entry, linked to gas detection", "Hazardous area: Ex-rated (ATEX/IECEx) devices"),
+         ("BLACK – H2S state", "H2S zone entry (gas monitoring by Aramco's own systems)", "Hazardous area: Ex-rated (ATEX/IECEx) devices"),
          ("Muster points", "2 muster points", "Safe area")]
 for i, z in enumerate(zones):
     for c, v in zip("ABC", z):
@@ -91,7 +91,7 @@ PRICE = {
  "B.1": (1450, W), "B.2": (1000, E), "B.3": (3500, E), "B.4": (900, E), "B.5": (1800, E),
  "C.1": (180, E), "C.2": (120, E), "C.3": (1300, E), "C.4": (6500, E), "C.5": (9000, E), "C.6": (3000, E),
  "C.7": (1800, E), "C.8": (4100, W), "C.9": (800, E),
- "D.1": (9000, E), "D.2": (2000, E), "D.3": (350, E), "D.4": (450, E), "D.5": (400, E), "D.6": (1200, E), "D.7": (3000, E),
+ "D.1": (9000, E), "D.2": (2000, E), "D.3": (400, E), "D.4": (3000, E),
  "E.1": (20000, E + " (Dell base $11,399 + GPU, RAM, storage)"), "E.2": (4000, E), "E.3": (1600, E), "E.4": (4970, W + ", 1-yr bundle"),
  "E.5": (3500, E), "E.6": (500, E), "E.7": (6000, E), "E.8": (8, E + " (supply + install)"), "E.9": (10, E + " (supply + install)"), "E.10": (8000, E),
  "F.1": (3000, E), "F.2": (1400, E), "F.3": (750, E),
@@ -106,10 +106,10 @@ sections = [
   ("Face recognition terminal, indoor, with meal confirmation display", "CAMP – dining entry", "F", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; IP65/IK06; -20 to 50 °C; PoE; 5-inch+ display for meal confirmation", SAFE, "No.", 2, "Second unit for peak meal times"),
   ("Face recognition terminal, indoor, with card reader", "AMBER – stores counter", "A, F", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; IP65; PoE; links issue/return to identity", SAFE, "No.", 1, "Asset and material issue/return"),
   ("Face recognition terminal at restricted-zone boundary", "RED – work-zone entries", "C, D", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "As A.1. Installed in the safe area at the zone boundary, never inside Zone 1", SAFE + " (boundary)", "No.", 2, "No face terminal is certified for Zone 1; checks at the boundary, tracking inside by Ex tags"),
-  ("Face recognition terminal at H2S zone boundary", "BLACK – H2S zone entry", "C, E", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "As A.1. Entry denied when gas state is BLACK", SAFE + " (boundary)", "No.", 1, "Linked to gas detection interface (D.2)"),
+  ("Face recognition terminal at H2S zone boundary", "BLACK – H2S zone entry", "C, E", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "As A.1. Checks H2S training, role and work permit before entry", SAFE + " (boundary)", "No.", 1, "H2S monitoring stays with Aramco's own gas systems"),
   ("Face recognition terminal, indoor, fitness-to-work check", "RED – medic checkpoint", "C, D", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; medic approves fit-to-work; stores clearance status only", SAFE, "No.", 1, "No clinical detail stored"),
   ("Full-height turnstile, bidirectional, fail-safe", "GREEN – pedestrian gate", "C, D", "Boon Edam Turnlock series (regional model)", "Gunnebo / Automatic Systems full-height", "Galvanized/stainless; 15–18 persons/min; fail-safe on alarm or power loss; UL 294; corrosion protection for desert/coastal", SAFE, "No.", 1, "Confirm KSA model availability"),
-  ("Emergency / side exit gate, fail-safe", "GREEN – pedestrian gate", "E", "Boon Edam Turnlock Side Gate", "Matching full-height gate", "Free egress on fire/gas alarm; drop-out on power loss", SAFE, "No.", 1, "Emergency egress never locked"),
+  ("Emergency / side exit gate, fail-safe", "GREEN – pedestrian gate", "E", "Boon Edam Turnlock Side Gate", "Matching full-height gate", "Free egress on emergency release; drop-out on power loss", SAFE, "No.", 1, "Emergency egress never locked"),
   ("ID document reader (Iqama / national ID / passport)", "GREEN – security office", "B, C, D", "Regula 70X4M", "Thales Gemalto AT10K", "Full-page; white/IR/UV light; RFID chip read (ISO 14443 A/B); -10 to 50 °C; USB", SAFE + " (indoor)", "No.", 1, ""),
   ("Enrollment station: PC, enrollment face terminal, label printer", "GREEN – security office", "All", "Dell OptiPlex tower + Suprema BioStation 3 + Zebra ZD421", "HP / Lenovo equivalent", "i7, 32 GB RAM, 1 TB SSD; enrolls face, ID and tag in one step", SAFE + " (indoor)", "Set", 1, "Uses ID reader A.9"),
   ("Sunshade canopy for outdoor face terminals", "Gate, RED, BLACK boundaries", "C, D", "Fabricated stainless/aluminium hood", "Vendor hood kit", "Shades screen from direct sun; keeps device inside rated temperature", SAFE, "No.", 5, "KSA summer sun load"),
@@ -132,13 +132,10 @@ sections = [
   ("Ex tablet for hazardous-area sweeps and RSO", "RED / BLACK", "C, E", "Pepperl+Fuchs (ecom) Tab-Ex 03 DZ1", "i.safe MOBILE IS940.1", "Android; -20 to 55 °C; II 2G Ex db ia IIC T6 Gb; IP64", Z1, "No.", 2, "Muster sweep inside classified areas"),
   ("Tag charging / issue rack", "GREEN – security office", "C, D", "Vendor rack for iTAG", "Wall-mounted key/tag cabinet", "Holds tag pool; issue/return logged", SAFE + " (indoor)", "No.", 2, ""),
  ]),
- ("D", "Zone sensing and safety integration", [
+ ("D", "Zone sensing and alerts", [
   ("3D LiDAR sensor for occupancy and restricted-area entry", "RED / BLACK perimeter", "C, E", "Ouster OS1 (Rev7)", "Blickfeld / Hesai security LiDAR", "-40 to 60 °C; IP68/IP69K; anonymous people counting", SAFE + " (aimed into zone)", "No.", 4, "Not Ex-certified: mount outside classified area or in certified enclosure"),
   ("LiDAR perception software", "Edge server", "C, E", "Ouster Gemini", "Vendor perception software", "Zone counts, intrusion events to policy engine", "-", "Sensor", 4, ""),
-  ("Gas/H2S system interface: Modbus gateway", "Security office / F&G panel", "E", "Moxa MGate MB3180", "Moxa MGate MB3280", "Modbus RTU ↔ Modbus TCP; read-only from existing F&G panel; 12–48 VDC", SAFE + " (indoor)", "No.", 1, "Existing gas detectors reused"),
-  ("Gas alarm contact interface: Ethernet I/O", "Security office / F&G panel", "E", "Moxa ioLogik E1214", "Advantech ADAM-6060", "Dry contacts from F&G alarm relays; relay outputs to turnstile/gate release", SAFE + " (indoor)", "No.", 1, "Hard-wired backup to Modbus"),
-  ("Zone status beacon/sign, safe area", "GREEN, CAMP, AMBER", "E", "Patlite / Werma LED signal tower", "Generic LED sign", "Multi-colour LED; network or relay controlled", SAFE, "No.", 3, ""),
-  ("Zone status beacon, Ex-rated", "RED, BLACK", "E", "E2S GNExB2X LED beacon", "Pepperl+Fuchs Ex beacon", "Multi-colour LED; relay controlled", Z1, "No.", 2, ""),
+  ("Zone access / muster status sign", "GREEN, CAMP, AMBER", "E", "Patlite / Werma LED signal tower", "Generic LED sign", "Multi-colour LED; driven by the platform (access state, muster in progress)", SAFE, "No.", 3, ""),
   ("Man-down / emergency alert", "All zones", "E", "Configuration on wearable tag", "BARTEC iTAG X30 (hybrid RTLS)", "Motion/no-motion and button alert to dashboard", "-", "Lot", 1, "Confirm tag variant supports man-down"),
  ]),
  ("E", "Rig edge platform and network", [
@@ -214,7 +211,8 @@ for code, title, items in sections:
 
 boq.cell(row=r, column=2, value="Excluded from this BOQ").font = F(bold=True, color=NAVY)
 for e in ["Central monitoring room and fleet-wide control screen (next phase)",
-          "Existing fixed gas/H2S detectors, F&G panel and primary WAN link (reused)",
+          "Gas/H2S detection and alarm systems: Aramco's own, not connected in this pilot",
+          "Primary WAN link (existing)",
           "Aramco users' mobile phones",
           "Civil works beyond poles and mounting (trenching, concrete bases), unless confirmed at survey",
           "Catering, roster, training, medical, permit and booking systems themselves (only the integrations are included)"]:
@@ -226,7 +224,7 @@ des.column_dimensions["A"].width = 30; des.column_dimensions["B"].width = 95
 des["A1"] = "System design: connected rig pilot (single rig)"; des["A1"].font = F(size=13, bold=True, color=NAVY)
 blocks = [
  ("Architecture (four layers)", [
-  ("1. Field devices", "Face terminals, ID reader, ANPR cameras, BLE tags and gateways, LiDAR, gas/F&G interface, turnstile and barriers."),
+  ("1. Field devices", "Face terminals, ID reader, ANPR cameras, BLE tags and gateways, LiDAR, turnstile and barriers."),
   ("2. Rig edge", "Two rugged edge servers (active/standby) in the security office run the policy engine, POB, zones, muster, face matching and audit log. Works fully offline; queued events sync when the WAN returns."),
   ("3. Users", "Rig dashboard workstations, 55-inch POB/alert display, supervisor tablets, Ex tablets, Aramco mobile app views."),
   ("4. Integrations", "Roster, training, medical (status only), permit, booking and catering systems through API or file connectors."),
@@ -236,14 +234,14 @@ blocks = [
   ("CAMP – Dining (safe area)", "2 face terminals at dining entry for meal confirmation; 3 BLE gateways."),
   ("AMBER – Stores (safe area)", "1 face terminal at issue counter; 2 BLE gateways; asset tags on issued items."),
   ("RED – Restricted (classified)", "Face check at the zone boundary in the safe area (2 terminals). Inside: Zone 2 BLE gateways (4) and, only if needed, Zone 1 gateways (2). LiDAR aimed into the zone from outside the classified area."),
-  ("BLACK – H2S state (classified)", "Face check at the boundary (1 terminal). Entry denied automatically when the gas interface reports an alarm. Ex beacon shows zone state."),
+  ("BLACK – H2S state (classified)", "Face check at the boundary (1 terminal): H2S training, role and permit verified before entry. Gas monitoring stays with Aramco's own systems."),
   ("Muster points (safe area)", "2 muster stations with BLE gateway and display; count reconciled against live POB."),
  ]),
  ("Design rules", [
   ("Hazardous areas", "No face terminal is certified for Zone 1, so none is placed inside a classified area. All devices inside classified areas carry ATEX/IECEx marking for that zone. Final positions follow the rig's area classification drawing (API RP 505 / IEC 60079-10-1) at the site survey."),
   ("Heat and sun", "Outdoor electronics are rated to 55–60 °C or installed under sunshade canopies; cabinets have active cooling; servers sit in the air-conditioned security office."),
-  ("Life safety", "Turnstile, side gate and barriers fail-safe on fire/gas alarm and power loss. Emergency egress is never locked."),
-  ("Gas interface", "Read-only from the existing F&G panel (Modbus) with a hard-wired relay backup. The pilot never writes to safety systems."),
+  ("Life safety", "Turnstile, side gate and barriers release on emergency push-button and on power loss. Emergency egress is never locked."),
+  ("Gas detection", "Not part of the pilot. Aramco's own gas detection and alarm systems stay separate and unchanged. Muster is started by the rig's emergency procedure from the dashboard or mobile app."),
   ("Network and cybersecurity", "Separate VLANs for access control, cameras, OT interface and corporate; rugged firewall at the edge; encrypted links; role-based access; full audit log. Aligned to Aramco third-party cybersecurity (SACS-002) and NCA ECC."),
   ("Privacy", "Face templates stored encrypted on the edge, not images. Medical data held as clearance status only."),
   ("Vendors", "All models subject to the Aramco approved-vendor list. Alternates listed for each item."),
@@ -280,7 +278,6 @@ SRC = [
  ("Litum ATEX Gateway", "Zone 1 and 2, BLE/UWB (announced June 2026)", "https://www.accessnewswire.com/newsroom/en/business-and-professional-services/litum-brings-high-precision-location-visibility-to-zone-1-and-zo-1174964"),
  ("Pepperl+Fuchs Tab-Ex 03 DZ1", "II 2G Ex db ia IIC T6 Gb, IP64, -20 to 55 °C", "https://www.pepperl-fuchs.com/tab-ex-03"),
  ("Ouster OS1 Rev7", "-40 to 60 °C, IP68/IP69K", "https://ouster.com/products/hardware/os1"),
- ("Moxa MGate MB3180", "Modbus RTU/ASCII ↔ TCP, 12–48 VDC", "https://www.moxa.com/Products/INDUSTRIAL-EDGE-CONNECTIVITY/Protocol-Gateways/Modbus-TCP-Gateways/MGate-MB3180-MB3280-MB3480-Series/MGate-MB3180"),
  ("Moxa EDS-4008 series", "4× 802.3bt PoE option, -40 to 75 °C (wide-temp)", "https://moxa.com/Products/INDUSTRIAL-NETWORK-INFRASTRUCTURE/Ethernet-Switches/PoE-Switches/EDS-4008-Series"),
  ("Dell PowerEdge XR7620", "-5 to 55 °C (select configurations), GPU support", "https://www.dell.com/en-us/shop/ipovw/poweredge-xr7620"),
  ("Fortinet FortiGate Rugged 70G", "-40 to 75 °C (reseller listing)", "https://www.cdw.com/product/fortinet-fortigate-rugged-70g-security-appliance-cloud-managed-with-1/8551230"),
@@ -305,7 +302,7 @@ spx.freeze_panes = "C5"
 SP = [
  ("A.1", "Hikvision DS-K1T673TDX", "Face + card access terminal at gate and zone boundaries", "Face match ≤ 0.5 s; ≥ 10,000 face templates; ≥ 100,000 events; anti-spoofing (live face detection); 1:N matching", "PoE or 12 VDC; TCP/IP; Wiegand/RS-485 for turnstile; relay output; Mifare/DESFire card reader", "Operating -30 to 60 °C (DS); outdoor rated; under sunshade canopy", "Safe area only; at the boundary of RED/BLACK zones"),
  ("A.2", "Suprema BioStation 3", "Face + card terminal for dining, stores and medic", "Visual + IR face recognition; meal/issue confirmation on screen", "PoE+ (APWB model); TCP/IP; OSDP/Wiegand; relay", "IP65, IK06; -20 to 50 °C (DS); indoor or shaded", "Safe area"),
- ("A.7", "Boon Edam Turnlock series", "Full-height pedestrian turnstile, one person per credential", "15–18 persons/min (DS); bidirectional; anti-tailgating", "24 VDC control; dry-contact inputs from access controller and fire/gas alarm", "Outdoor; galvanized or stainless; corrosion protection for desert", "Fail-safe on alarm or power loss; UL 294 (DS); confirm KSA model"),
+ ("A.7", "Boon Edam Turnlock series", "Full-height pedestrian turnstile, one person per credential", "15–18 persons/min (DS); bidirectional; anti-tailgating", "24 VDC control; dry-contact inputs from access controller and emergency push-button", "Outdoor; galvanized or stainless; corrosion protection for desert", "Fail-safe on alarm or power loss; UL 294 (DS); confirm KSA model"),
  ("A.9", "Regula 70X4M", "Reads and verifies Iqama, national ID, passport", "Full-page scan; white, IR, UV and coaxial light; MRZ and chip data extraction", "USB to enrollment PC; RFID ISO 14443 A/B (DS)", "-10 to 50 °C (DS); indoor", "Safe area, security office"),
  ("B.1", "Axis P1465-LE-3 LPV Kit", "Number-plate capture and allow/deny at vehicle gate", "1080p; 29 mm lens; reads 7–20 m; freeflow up to 105 km/h; 1,000 plate log on camera (DS)", "PoE Class 3; I/O to barrier; API to platform (DS)", "Outdoor; OptimizedIR for day/night (DS)", "Safe area; one per lane"),
  ("B.3", "FAAC B680H", "Vehicle barrier, entry and exit lanes", "Boom up to 5 m; continuous duty; opening ≤ 6 s", "230 VAC; dry-contact from ANPR/access controller; loop detector", "Outdoor; rated for high ambient temperature", "Fail-safe open on power loss or alarm"),
@@ -316,7 +313,6 @@ SP = [
  ("C.5", "Litum ATEX Gateway", "BLE/UWB gateway inside Zone 1 areas (option)", "Bridges RTLS tags to platform (DS)", "Ethernet; Ex power", "Industrial", "ATEX/IECEx Zone 1 and 2 (DS); only if survey confirms need"),
  ("C.8", "Pepperl+Fuchs Tab-Ex 03 DZ1", "Hazardous-area tablet for muster sweeps and RSO", "Octa-core; 4 GB RAM; 64 GB; 13 MP camera; BLE (DS)", "Wi-Fi, LTE (WWAN variant), BLE; Samsung Knox (DS)", "-20 to 55 °C; IP64; MIL-STD-810H (DS)", "II 2G Ex db ia IIC T6 Gb (DS); Zone 1"),
  ("D.1", "Ouster OS1 (Rev7)", "3D LiDAR for anonymous occupancy and restricted-area entry", "Digital LiDAR; 360° horizontal; people detection with Gemini software", "Ethernet; 24 VDC", "-40 to 60 °C; IP68/IP69K (DS); range reduced up to 20% above 53 °C (DS)", "Not Ex-certified: outside classified area or in certified enclosure"),
- ("D.3", "Moxa MGate MB3180", "Read-only link to existing fire and gas panel", "Modbus RTU/ASCII ↔ Modbus TCP; up to 31 serial slaves per port (DS)", "12–48 VDC; RS-232/422/485; 10/100 Ethernet (DS)", "IP30 metal housing (DS); indoor", "Safe area, F&G panel room"),
  ("E.1", "Dell PowerEdge XR7620 + NVIDIA L4", "Rig edge server: policy engine, face matching, POB, muster", "2× Intel Xeon; 64 GB+ RAM; 2× NVMe RAID 1; 1× NVIDIA L4 GPU (70 W)", "Dual PSU; 4× 10/25 GbE; iDRAC remote management", "-5 to 55 °C for select configurations (DS); short-depth rugged", "Safe area; air-conditioned security office; active/standby pair"),
  ("E.3", "Moxa EDS-4008 series (-T)", "Field PoE switch", "8 ports incl. 4 PoE 802.3bt (DS); VLAN; IEEE 802.1X; RSTP", "Redundant DC inputs", "-40 to 75 °C wide-temp model (DS)", "Safe area, outdoor cabinet"),
  ("E.4", "Fortinet FortiGate Rugged 70G", "Edge firewall and network segmentation", "Next-generation firewall; IPS; IPsec/SSL VPN; VLAN segmentation", "Multiple GbE; redundant DC power", "-40 to 75 °C (reseller listing)", "Safe area"),
