@@ -38,16 +38,19 @@ drivers = [
     ("Integrated systems", 6, "Proposal: roster, training, medical, permit, booking, catering"),
     ("Authorized mobile app users", 20, "Assumption: rig management, security, medic, RTSC, RSO, Aramco reps"),
     ("VAT rate (KSA)", 0.15, "Saudi Arabia standard VAT rate"),
+    ("Exchange rate (SAR per USD)", 3.75, "Saudi riyal peg"),
+    ("Import uplift on equipment", 0.20, "Assumption: freight, 5% customs duty, insurance and local distributor margin"),
+    ("Contingency", 0.10, "Assumption: budgetary estimate before site survey"),
 ]
 names = {}
 for i, (d, v, n) in enumerate(drivers):
     r = 5 + i
     bas[f"A{r}"] = d; bas[f"B{r}"] = v; bas[f"C{r}"] = n
     bas[f"B{r}"].font = F(color=BLUE); bas[f"A{r}"].font = F(); bas[f"C{r}"].font = F(color="5B6B7B")
-    if isinstance(v, float): bas[f"B{r}"].number_format = "0%"
+    if isinstance(v, float) and v < 1: bas[f"B{r}"].number_format = "0%"
     for c in "ABC": bas[f"{c}{r}"].border = BOX
     names[d.split(" (")[0]] = f"'Quantity Basis'!$B${r}"
-POB, POOL, SPARE, ASSETS, DAYS, VEH, LANES, WF, SYS, USERS, VAT = [f"'Quantity Basis'!$B${5+i}" for i in range(11)]
+POB, POOL, SPARE, ASSETS, DAYS, VEH, LANES, WF, SYS, USERS, VAT, FX, UPLIFT, CONT = [f"'Quantity Basis'!$B${5+i}" for i in range(14)]
 
 zr = 5 + len(drivers) + 2
 bas[f"A{zr}"] = "Zone layout used for device counts (from proposal zone model)"; bas[f"A{zr}"].font = F(size=11, bold=True, color=NAVY)
@@ -65,10 +68,10 @@ for i, z in enumerate(zones):
 for c, w in zip("ABC", [42, 52, 62]): bas.column_dimensions[c].width = w
 
 # ---------------- BOQ (with selected models and specifications) ----------------
-cols = ["Item", "Description", "Location / zone", "Workflow", "Selected make / model", "Alternate", "Required specification", "Certification / area", "Unit", "Qty", "Unit rate (SAR)", "Amount (SAR)", "Remarks"]
-widths = [6, 34, 18, 8, 26, 22, 40, 20, 7, 7, 12, 13, 32]
+cols = ["Item", "Description", "Location / zone", "Workflow", "Selected make / model", "Alternate", "Required specification", "Certification / area", "Unit", "Qty", "Est. unit price (USD)", "Unit rate (SAR)", "Amount (SAR)", "Price basis", "Remarks"]
+widths = [6, 34, 18, 8, 26, 22, 40, 20, 7, 7, 12, 12, 13, 20, 30]
 boq["A1"] = "Bill of Quantities and Equipment Selection: Connected Rig 45-Day Technical Pilot (single rig)"; boq["A1"].font = F(size=13, bold=True, color=NAVY)
-boq["A2"] = "SANAD & Saudi Aramco  |  Models are a design selection subject to Aramco approved-vendor list, hazardous-area classification and site survey  |  Rates to be entered"
+boq["A2"] = "SANAD & Saudi Aramco  |  Models are a design selection subject to Aramco approved-vendor list, hazardous-area classification and site survey  |  Budgetary estimate, accuracy about ±25%"
 boq["A2"].font = F(italic=True, color="5B6B7B")
 for i, (h, w) in enumerate(zip(cols, widths)):
     c = boq.cell(row=4, column=i + 1, value=h); c.font = F(bold=True, color="FFFFFF"); c.fill = HDR
@@ -80,6 +83,22 @@ boq.freeze_panes = "C5"
 SAFE = "Safe area"; Z2 = "ATEX/IECEx Zone 2 (II 3G)"; Z1 = "ATEX/IECEx Zone 1 (II 2G)"; Z0 = "ATEX/IECEx Zone 0 (II 1G)"
 OUT55 = "Outdoor IP65+; rated to 55 °C or higher, or installed under sunshade canopy"
 TAGQ = f"=ROUNDUP(({POB}+{POOL})*(1+{SPARE}),-1)"
+
+W = "Reseller price (web)"; E = "Estimate"; S_ = "Estimate (services)"; L_ = "Estimate (licence, pilot)"
+PRICE = {
+ "A.1": (900, E), "A.2": (2000, W), "A.3": (2000, W), "A.4": (900, E), "A.5": (900, E), "A.6": (2000, W),
+ "A.7": (12000, E), "A.8": (6000, E), "A.9": (3500, E), "A.10": (4000, E), "A.11": (400, E),
+ "B.1": (1450, W), "B.2": (1000, E), "B.3": (3500, E), "B.4": (900, E), "B.5": (1800, E),
+ "C.1": (180, E), "C.2": (120, E), "C.3": (1300, E), "C.4": (6500, E), "C.5": (9000, E), "C.6": (3000, E),
+ "C.7": (1800, E), "C.8": (4100, W), "C.9": (800, E),
+ "D.1": (9000, E), "D.2": (2000, E), "D.3": (350, E), "D.4": (450, E), "D.5": (400, E), "D.6": (1200, E), "D.7": (3000, E),
+ "E.1": (20000, E + " (Dell base $11,399 + GPU, RAM, storage)"), "E.2": (4000, E), "E.3": (1600, E), "E.4": (4970, W + ", 1-yr bundle"),
+ "E.5": (3500, E), "E.6": (500, E), "E.7": (6000, E), "E.8": (8, E + " (supply + install)"), "E.9": (10, E + " (supply + install)"), "E.10": (8000, E),
+ "F.1": (3000, E), "F.2": (1400, E), "F.3": (750, E),
+ "G.1": (20000, L_), "G.2": (10, L_), "G.3": (0, "Included in B.1"), "G.4": (5000, L_), "G.5": (30, L_), "G.6": (6000, L_),
+ "H.1": (15000, S_), "H.2": (10000, S_), "H.3": (35000, S_), "H.4": (4000, S_), "H.5": (3000, S_), "H.6": (12000, S_),
+ "H.7": (1500, S_), "H.8": (600, S_), "H.9": (200, S_), "H.10": (6000, S_),
+}
 # (desc, loc, wf, model, alt, spec, cert, unit, qty, remark)
 sections = [
  ("A", "Identity and access control", [
@@ -163,13 +182,17 @@ sections = [
 
 r = 5
 sec_rows = {}
+ROWOF = {}
 for code, title, items in sections:
     boq.cell(row=r, column=1, value=code).font = F(bold=True, color=NAVY)
     boq.cell(row=r, column=2, value=title).font = F(bold=True, color=NAVY)
-    for c in range(1, 14): boq.cell(row=r, column=c).fill = SEC
+    for c in range(1, 16): boq.cell(row=r, column=c).fill = SEC
     r += 1; first = r
     for i, (desc, loc, wf, model, alt, spec, cert, unit, qty, note) in enumerate(items):
-        vals = [f"{code}.{i+1}", desc, loc, wf, model, alt, spec, cert, unit, qty, None, f'=IF(K{r}="",0,J{r}*K{r})', note]
+        ref = f"{code}.{i+1}"; usd, basis = PRICE[ref]
+        upl = code in "ABCDEF"
+        rate = f"=ROUND(K{r}*{FX}*(1+{UPLIFT}),0)" if upl else f"=ROUND(K{r}*{FX},0)"
+        vals = [ref, desc, loc, wf, model, alt, spec, cert, unit, qty, usd, rate, f"=J{r}*L{r}", basis, note]
         for c, v in enumerate(vals, 1):
             cell = boq.cell(row=r, column=c, value=v); cell.font = F(size=8.5); cell.border = BOX; cell.alignment = WRAP
         boq.cell(row=r, column=5).font = F(size=8.5, bold=True, color=NAVY)
@@ -178,11 +201,13 @@ for code, title, items in sections:
         q = boq.cell(row=r, column=10)
         q.font = F(size=8.5, color=GREEN if isinstance(qty, str) else BLUE); q.number_format = "#,##0"; q.alignment = Alignment(horizontal="center", vertical="top")
         for c in (4, 9): boq.cell(row=r, column=c).alignment = Alignment(horizontal="center", vertical="top", wrap_text=True)
-        g = boq.cell(row=r, column=11); g.fill = YEL; g.font = F(size=8.5, color=BLUE); g.number_format = SAR
+        g = boq.cell(row=r, column=11); g.fill = YEL; g.font = F(size=8.5, color=BLUE); g.number_format = '#,##0;(#,##0);"-"'
         boq.cell(row=r, column=12).number_format = SAR
+        boq.cell(row=r, column=13).number_format = SAR
+        ROWOF[ref] = r
         r += 1
-    boq.cell(row=r, column=11, value=f"Subtotal {code}").font = F(bold=True)
-    s = boq.cell(row=r, column=12, value=f"=SUM(L{first}:L{r-1})"); s.font = F(bold=True); s.number_format = SAR
+    boq.cell(row=r, column=12, value=f"Subtotal {code}").font = F(bold=True)
+    s = boq.cell(row=r, column=13, value=f"=SUM(M{first}:M{r-1})"); s.font = F(bold=True); s.number_format = SAR
     s.border = Border(top=Side(style="thin", color=NAVY))
     sec_rows[code] = (title, r)
     r += 2
@@ -266,8 +291,50 @@ for i, row in enumerate(SRC):
         cell = src[f"{c}{5+i}"]; cell.value = v; cell.font = F(color="0563C1" if c == "C" else "000000", underline="single" if c == "C" else None); cell.border = BOX; cell.alignment = WRAP
         if c == "C": cell.hyperlink = v
 
+# ---------------- Technical Specs ----------------
+spx = wb.create_sheet("Technical Specs", 3)
+hd = ["Item", "Selected model", "Qty", "Function", "Performance", "Interfaces and power", "Environment and ingress", "Certification / placement"]
+wd = [6, 26, 6, 30, 38, 30, 30, 30]
+spx["A1"] = "Detailed technical specifications: main equipment"; spx["A1"].font = F(size=13, bold=True, color=NAVY)
+spx["A2"] = "Figures marked (DS) are from the manufacturer or reseller datasheet (see Sources). All other lines are the minimum requirement the supplied model must meet. Quantities link to the BOQ."
+spx["A2"].font = F(italic=True, color="5B6B7B")
+for i, (h, w) in enumerate(zip(hd, wd)):
+    c = spx.cell(row=4, column=i + 1, value=h); c.font = F(bold=True, color="FFFFFF"); c.fill = HDR; c.alignment = Alignment(wrap_text=True, vertical="center")
+    spx.column_dimensions[c.column_letter].width = w
+spx.freeze_panes = "C5"
+SP = [
+ ("A.1", "Hikvision DS-K1T673TDX", "Face + card access terminal at gate and zone boundaries", "Face match ≤ 0.5 s; ≥ 10,000 face templates; ≥ 100,000 events; anti-spoofing (live face detection); 1:N matching", "PoE or 12 VDC; TCP/IP; Wiegand/RS-485 for turnstile; relay output; Mifare/DESFire card reader", "Operating -30 to 60 °C (DS); outdoor rated; under sunshade canopy", "Safe area only; at the boundary of RED/BLACK zones"),
+ ("A.2", "Suprema BioStation 3", "Face + card terminal for dining, stores and medic", "Visual + IR face recognition; meal/issue confirmation on screen", "PoE+ (APWB model); TCP/IP; OSDP/Wiegand; relay", "IP65, IK06; -20 to 50 °C (DS); indoor or shaded", "Safe area"),
+ ("A.7", "Boon Edam Turnlock series", "Full-height pedestrian turnstile, one person per credential", "15–18 persons/min (DS); bidirectional; anti-tailgating", "24 VDC control; dry-contact inputs from access controller and fire/gas alarm", "Outdoor; galvanized or stainless; corrosion protection for desert", "Fail-safe on alarm or power loss; UL 294 (DS); confirm KSA model"),
+ ("A.9", "Regula 70X4M", "Reads and verifies Iqama, national ID, passport", "Full-page scan; white, IR, UV and coaxial light; MRZ and chip data extraction", "USB to enrollment PC; RFID ISO 14443 A/B (DS)", "-10 to 50 °C (DS); indoor", "Safe area, security office"),
+ ("B.1", "Axis P1465-LE-3 LPV Kit", "Number-plate capture and allow/deny at vehicle gate", "1080p; 29 mm lens; reads 7–20 m; freeflow up to 105 km/h; 1,000 plate log on camera (DS)", "PoE Class 3; I/O to barrier; API to platform (DS)", "Outdoor; OptimizedIR for day/night (DS)", "Safe area; one per lane"),
+ ("B.3", "FAAC B680H", "Vehicle barrier, entry and exit lanes", "Boom up to 5 m; continuous duty; opening ≤ 6 s", "230 VAC; dry-contact from ANPR/access controller; loop detector", "Outdoor; rated for high ambient temperature", "Fail-safe open on power loss or alarm"),
+ ("C.1", "BARTEC iTAG XB20", "Personnel BLE badge for zone presence and muster", "BLE beacon (iBeacon/Eddystone); Wirepas/Quuppa options (DS); 1–5 s advertising", "Internal battery; ≥ 1 year life at pilot settings", "-20 to 55 °C (DS)", "ATEX/IECEx Zone 0/20 (DS); usable in all zones"),
+ ("C.2", "BARTEC iTAG XB10", "Asset tag for tools and materials", "BLE beacon; configurable interval", "Replaceable coin cell; up to 5 years (DS)", "IP68 (DS)", "ATEX/IECEx Zone 0/20 (DS)"),
+ ("C.3", "Cassia Networks X2000", "BLE gateway in safe areas", "Long-range BLE scanning; ≥ 100 tags per gateway; zone RSSI to edge", "PoE; Ethernet; MQTT/REST", "Outdoor IP66", "Safe area"),
+ ("C.4", "BARTEC iWAP XN3 X2000", "BLE gateway inside Zone 2 areas", "Cassia-based BLE gateway (DS)", "Ethernet/fibre; Ex power supply", "IP66, NEMA 4 (DS)", "ATEX/IECEx Zone 2/22 (DS)"),
+ ("C.5", "Litum ATEX Gateway", "BLE/UWB gateway inside Zone 1 areas (option)", "Bridges RTLS tags to platform (DS)", "Ethernet; Ex power", "Industrial", "ATEX/IECEx Zone 1 and 2 (DS); only if survey confirms need"),
+ ("C.8", "Pepperl+Fuchs Tab-Ex 03 DZ1", "Hazardous-area tablet for muster sweeps and RSO", "Octa-core; 4 GB RAM; 64 GB; 13 MP camera; BLE (DS)", "Wi-Fi, LTE (WWAN variant), BLE; Samsung Knox (DS)", "-20 to 55 °C; IP64; MIL-STD-810H (DS)", "II 2G Ex db ia IIC T6 Gb (DS); Zone 1"),
+ ("D.1", "Ouster OS1 (Rev7)", "3D LiDAR for anonymous occupancy and restricted-area entry", "Digital LiDAR; 360° horizontal; people detection with Gemini software", "Ethernet; 24 VDC", "-40 to 60 °C; IP68/IP69K (DS); range reduced up to 20% above 53 °C (DS)", "Not Ex-certified: outside classified area or in certified enclosure"),
+ ("D.3", "Moxa MGate MB3180", "Read-only link to existing fire and gas panel", "Modbus RTU/ASCII ↔ Modbus TCP; up to 31 serial slaves per port (DS)", "12–48 VDC; RS-232/422/485; 10/100 Ethernet (DS)", "IP30 metal housing (DS); indoor", "Safe area, F&G panel room"),
+ ("E.1", "Dell PowerEdge XR7620 + NVIDIA L4", "Rig edge server: policy engine, face matching, POB, muster", "2× Intel Xeon; 64 GB+ RAM; 2× NVMe RAID 1; 1× NVIDIA L4 GPU (70 W)", "Dual PSU; 4× 10/25 GbE; iDRAC remote management", "-5 to 55 °C for select configurations (DS); short-depth rugged", "Safe area; air-conditioned security office; active/standby pair"),
+ ("E.3", "Moxa EDS-4008 series (-T)", "Field PoE switch", "8 ports incl. 4 PoE 802.3bt (DS); VLAN; IEEE 802.1X; RSTP", "Redundant DC inputs", "-40 to 75 °C wide-temp model (DS)", "Safe area, outdoor cabinet"),
+ ("E.4", "Fortinet FortiGate Rugged 70G", "Edge firewall and network segmentation", "Next-generation firewall; IPS; IPsec/SSL VPN; VLAN segmentation", "Multiple GbE; redundant DC power", "-40 to 75 °C (reseller listing)", "Safe area"),
+ ("E.6", "Teltonika RUTX50", "5G/LTE backup WAN", "5G sub-6 GHz; dual SIM; failover; IPsec VPN", "9–50 VDC (DS)", "-40 to 75 °C; IP30 (DS); install in cabinet", "Safe area"),
+]
+r = 5
+for ref, model, fn, perf, io, env, cert in SP:
+    vals = [ref, model, f"=BOQ!J{ROWOF[ref]}", fn, perf, io, env, cert]
+    for c, v in enumerate(vals, 1):
+        cell = spx.cell(row=r, column=c, value=v); cell.font = F(size=8.5); cell.border = BOX; cell.alignment = WRAP
+    spx.cell(row=r, column=2).font = F(size=8.5, bold=True, color=NAVY)
+    spx.cell(row=r, column=3).font = F(size=8.5, color=GREEN); spx.cell(row=r, column=3).alignment = Alignment(horizontal="center", vertical="top")
+    if "Zone" in cert: spx.cell(row=r, column=8).font = F(size=8.5, bold=True, color="C00000")
+    spx.row_dimensions[r].height = 48
+    r += 1
+
 # ---------------- Summary ----------------
-summ.column_dimensions["A"].width = 8; summ.column_dimensions["B"].width = 52; summ.column_dimensions["C"].width = 20; summ.column_dimensions["D"].width = 50
+summ.column_dimensions["A"].width = 8; summ.column_dimensions["B"].width = 52; summ.column_dimensions["C"].width = 20; summ.column_dimensions["D"].width = 60
 summ["A1"] = "Connected Rig 45-Day Technical Pilot: Bill of Quantities"; summ["A1"].font = F(size=14, bold=True, color=NAVY)
 summ["A2"] = "SANAD & Saudi Aramco  |  Single rig  |  Based on the Connected Rig pilot proposal (December 2026)"; summ["A2"].font = F(color="5B6B7B")
 for c, h in zip("ABCD", ["Section", "Description", "Amount (SAR)", "Note"]):
@@ -275,23 +342,32 @@ for c, h in zip("ABCD", ["Section", "Description", "Amount (SAR)", "Note"]):
 sr = 5
 for code, (title, row) in sec_rows.items():
     summ[f"A{sr}"] = code; summ[f"B{sr}"] = title
-    summ[f"C{sr}"] = f"=BOQ!L{row}"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].number_format = SAR
+    summ[f"C{sr}"] = f"=BOQ!M{row}"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].number_format = SAR
     for c in "ABCD": summ[f"{c}{sr}"].border = BOX
     summ[f"A{sr}"].font = F(bold=True, color=NAVY); summ[f"B{sr}"].font = F()
     sr += 1
 summ[f"B{sr}"] = "Total before VAT"; summ[f"B{sr}"].font = F(bold=True)
 summ[f"C{sr}"] = f"=SUM(C5:C{sr-1})"; summ[f"C{sr}"].font = F(bold=True); summ[f"C{sr}"].number_format = SAR
-summ[f"B{sr+1}"] = "VAT"; summ[f"B{sr+1}"].font = F()
-summ[f"C{sr+1}"] = f"=C{sr}*{VAT}"; summ[f"C{sr+1}"].number_format = SAR; summ[f"C{sr+1}"].font = F()
-summ[f"D{sr+1}"] = "Rate on Quantity Basis sheet (15%)"; summ[f"D{sr+1}"].font = F(color="5B6B7B")
-summ[f"B{sr+2}"] = "Grand total (SAR)"; summ[f"B{sr+2}"].font = F(bold=True, color=NAVY, size=10)
-summ[f"C{sr+2}"] = f"=C{sr}+C{sr+1}"; summ[f"C{sr+2}"].font = F(bold=True, color=NAVY, size=10); summ[f"C{sr+2}"].number_format = SAR
-summ[f"C{sr+2}"].border = Border(top=Side(style="thin", color=NAVY), bottom=Side(style="double", color=NAVY))
+summ[f"B{sr}"] = "Subtotal before contingency"
+summ[f"B{sr+1}"] = "Contingency"; summ[f"B{sr+1}"].font = F()
+summ[f"C{sr+1}"] = f"=C{sr}*{CONT}"; summ[f"C{sr+1}"].number_format = SAR; summ[f"C{sr+1}"].font = F()
+summ[f"D{sr+1}"] = "10% before site survey (Quantity Basis sheet)"; summ[f"D{sr+1}"].font = F(color="5B6B7B")
+summ[f"B{sr+2}"] = "Total before VAT"; summ[f"B{sr+2}"].font = F(bold=True)
+summ[f"C{sr+2}"] = f"=C{sr}+C{sr+1}"; summ[f"C{sr+2}"].number_format = SAR; summ[f"C{sr+2}"].font = F(bold=True)
+summ[f"B{sr+3}"] = "VAT"; summ[f"B{sr+3}"].font = F()
+summ[f"C{sr+3}"] = f"=C{sr+2}*{VAT}"; summ[f"C{sr+3}"].number_format = SAR; summ[f"C{sr+3}"].font = F()
+summ[f"D{sr+3}"] = "15% KSA VAT"; summ[f"D{sr+3}"].font = F(color="5B6B7B")
+summ[f"B{sr+4}"] = "Estimated total (SAR)"; summ[f"B{sr+4}"].font = F(bold=True, color=NAVY, size=10)
+summ[f"C{sr+4}"] = f"=C{sr+2}+C{sr+3}"; summ[f"C{sr+4}"].font = F(bold=True, color=NAVY, size=10); summ[f"C{sr+4}"].number_format = SAR
+summ[f"C{sr+4}"].border = Border(top=Side(style="thin", color=NAVY), bottom=Side(style="double", color=NAVY))
+summ[f"B{sr+5}"] = "Estimated total (USD)"; summ[f"B{sr+5}"].font = F(color="5B6B7B")
+summ[f"C{sr+5}"] = f"=C{sr+4}/{FX}"; summ[f"C{sr+5}"].number_format = '"$"#,##0'; summ[f"C{sr+5}"].font = F(color="5B6B7B")
 
-lr = sr + 5
+lr = sr + 8
 summ[f"A{lr}"] = "How to use"; summ[f"A{lr}"].font = F(size=11, bold=True, color=NAVY)
 legend = [
- ("Yellow cells (BOQ column K)", "Enter the unit rate in SAR. Amounts, subtotals, VAT and the grand total calculate automatically. Example: 2 terminals × 12,000 = 24,000."),
+ ("Yellow cells (BOQ column K)", "Estimated unit price in USD. Replace with vendor quotes. SAR rate = USD × 3.75 × (1 + 20% import uplift) for equipment; software and services without uplift. Example: 2 terminals × $900 → SAR 4,050 each → SAR 8,100."),
+ ("Accuracy", "Budgetary estimate, about ±25%. Prices marked Reseller price come from web listings (see Sources); all others are estimates to be replaced by vendor quotes."),
  ("Blue numbers", "Hardcoded quantities and drivers taken from the proposal or assumed. Confirm at the site survey."),
  ("Green numbers", "Calculated from the Quantity Basis sheet (POB, visitor pool, lanes, pilot days, users)."),
  ("Ex-rated", "Devices in RED and BLACK zones must carry ATEX/IECEx certification for the rig's hazardous-area classification."),
@@ -303,10 +379,10 @@ for i, (a, b) in enumerate(legend):
     summ.merge_cells(f"A{lr+1+i}:B{lr+1+i}")
     summ[f"C{lr+1+i}"] = b; summ.merge_cells(f"C{lr+1+i}:D{lr+1+i}")
     summ[f"C{lr+1+i}"].font = F(); summ[f"C{lr+1+i}"].alignment = WRAP
-    summ.row_dimensions[lr+1+i].height = 26
+    summ.row_dimensions[lr+1+i].height = 36
 summ["A" + str(lr+1)].fill = YEL
 
-for ws in (summ, des, boq, bas, src):
+for ws in (summ, des, boq, spx, bas, src):
     ws.sheet_view.showGridLines = False
     ws.page_setup.orientation = "landscape"; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
