@@ -64,90 +64,100 @@ for i, z in enumerate(zones):
         cell = bas[f"{c}{zr+2+i}"]; cell.value = v; cell.font = F(); cell.border = BOX; cell.alignment = WRAP
 for c, w in zip("ABC", [42, 52, 62]): bas.column_dimensions[c].width = w
 
-# ---------------- BOQ ----------------
-cols = ["Item", "Description", "Location / zone", "Workflow", "Unit", "Qty", "Unit rate (SAR)", "Amount (SAR)", "Basis / remarks"]
-widths = [7, 58, 22, 10, 7, 8, 14, 15, 52]
-boq["A1"] = "Bill of Quantities: Connected Rig 45-Day Technical Pilot (single rig)"; boq["A1"].font = F(size=13, bold=True, color=NAVY)
-boq["A2"] = "SANAD & Saudi Aramco  |  Rig site safety, security and catering automation  |  Quantities indicative, to be confirmed at site survey"
+# ---------------- BOQ (with selected models and specifications) ----------------
+cols = ["Item", "Description", "Location / zone", "Workflow", "Selected make / model", "Alternate", "Required specification", "Certification / area", "Unit", "Qty", "Unit rate (SAR)", "Amount (SAR)", "Remarks"]
+widths = [6, 34, 18, 8, 26, 22, 40, 20, 7, 7, 12, 13, 32]
+boq["A1"] = "Bill of Quantities and Equipment Selection: Connected Rig 45-Day Technical Pilot (single rig)"; boq["A1"].font = F(size=13, bold=True, color=NAVY)
+boq["A2"] = "SANAD & Saudi Aramco  |  Models are a design selection subject to Aramco approved-vendor list, hazardous-area classification and site survey  |  Rates to be entered"
 boq["A2"].font = F(italic=True, color="5B6B7B")
 for i, (h, w) in enumerate(zip(cols, widths)):
     c = boq.cell(row=4, column=i + 1, value=h); c.font = F(bold=True, color="FFFFFF"); c.fill = HDR
     c.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
     boq.column_dimensions[c.column_letter].width = w
-boq.freeze_panes = "A5"
+boq.row_dimensions[4].height = 28
+boq.freeze_panes = "C5"
 
-EX = "Ex-rated (ATEX/IECEx) for hazardous area. "
+SAFE = "Safe area"; Z2 = "ATEX/IECEx Zone 2 (II 3G)"; Z1 = "ATEX/IECEx Zone 1 (II 2G)"; Z0 = "ATEX/IECEx Zone 0 (II 1G)"
+OUT55 = "Outdoor IP65+; rated to 55 °C or higher, or installed under sunshade canopy"
+TAGQ = f"=ROUNDUP(({POB}+{POOL})*(1+{SPARE}),-1)"
+# (desc, loc, wf, model, alt, spec, cert, unit, qty, remark)
 sections = [
  ("A", "Identity and access control", [
-  ("Facial recognition terminal, outdoor IP66, rated to 55 °C, with ID/credential reader and display", "GREEN – pedestrian gate", "C, D", "No.", 2, "Entry and exit"),
-  ("Facial recognition terminal, indoor, with meal confirmation display", "CAMP – dining entry", "F", "No.", 2, "Dining entry; second unit for peak meal times"),
-  ("Facial recognition terminal, indoor, with credential reader", "AMBER – stores counter", "A, F", "No.", 1, "Asset and material issue/return"),
-  ("Facial recognition terminal, Ex-rated enclosure, with credential reader", "RED – work-zone entries", "C, D", "No.", 2, EX + "H2S training, medical and role checked before entry"),
-  ("Facial recognition terminal, Ex-rated enclosure", "BLACK – H2S zone entry", "C, E", "No.", 1, EX + "Linked to gas detection state"),
-  ("Facial recognition terminal, indoor, fitness-to-work check", "RED – medic checkpoint", "C, D", "No.", 1, "Medic clearance status only, no clinical detail"),
-  ("Full-height turnstile, bidirectional, fail-safe release on alarm/power loss", "GREEN – pedestrian gate", "C, D", "No.", 1, "Emergency egress never locked"),
-  ("Emergency / accessible swing gate with fail-safe release", "GREEN – pedestrian gate", "E", "No.", 1, "Unrestricted emergency egress"),
-  ("ID document scanner (national ID / Iqama / passport) at gate desk", "GREEN – security office", "B, C, D", "No.", 1, "Name/ID verification"),
-  ("Enrollment station: PC, face enrollment camera, ID scanner, label/tag printer", "GREEN – security office", "All", "Set", 1, "Enrolls crew, contractors, visitors and drivers"),
+  ("Face recognition terminal, outdoor, with card/credential reader", "GREEN – pedestrian gate", "C, D", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "Face + card; ≤ 0.5 s match; ≥ 10,000 faces; PoE; OSDP/Wiegand; operating -30 to 60 °C", SAFE, "No.", 2, "Entry and exit. Under sunshade canopy (item A.11)"),
+  ("Face recognition terminal, indoor, with meal confirmation display", "CAMP – dining entry", "F", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; IP65/IK06; -20 to 50 °C; PoE; 5-inch+ display for meal confirmation", SAFE, "No.", 2, "Second unit for peak meal times"),
+  ("Face recognition terminal, indoor, with card reader", "AMBER – stores counter", "A, F", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; IP65; PoE; links issue/return to identity", SAFE, "No.", 1, "Asset and material issue/return"),
+  ("Face recognition terminal at restricted-zone boundary", "RED – work-zone entries", "C, D", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "As A.1. Installed in the safe area at the zone boundary, never inside Zone 1", SAFE + " (boundary)", "No.", 2, "No face terminal is certified for Zone 1; checks at the boundary, tracking inside by Ex tags"),
+  ("Face recognition terminal at H2S zone boundary", "BLACK – H2S zone entry", "C, E", "Hikvision DS-K1T673TDX", "ZKTeco FaceTima 8", "As A.1. Entry denied when gas state is BLACK", SAFE + " (boundary)", "No.", 1, "Linked to gas detection interface (D.2)"),
+  ("Face recognition terminal, indoor, fitness-to-work check", "RED – medic checkpoint", "C, D", "Suprema BioStation 3", "Hikvision DS-K1T673 series", "Face + card; medic approves fit-to-work; stores clearance status only", SAFE, "No.", 1, "No clinical detail stored"),
+  ("Full-height turnstile, bidirectional, fail-safe", "GREEN – pedestrian gate", "C, D", "Boon Edam Turnlock series (regional model)", "Gunnebo / Automatic Systems full-height", "Galvanized/stainless; 15–18 persons/min; fail-safe on alarm or power loss; UL 294; corrosion protection for desert/coastal", SAFE, "No.", 1, "Confirm KSA model availability"),
+  ("Emergency / side exit gate, fail-safe", "GREEN – pedestrian gate", "E", "Boon Edam Turnlock Side Gate", "Matching full-height gate", "Free egress on fire/gas alarm; drop-out on power loss", SAFE, "No.", 1, "Emergency egress never locked"),
+  ("ID document reader (Iqama / national ID / passport)", "GREEN – security office", "B, C, D", "Regula 70X4M", "Thales Gemalto AT10K", "Full-page; white/IR/UV light; RFID chip read (ISO 14443 A/B); -10 to 50 °C; USB", SAFE + " (indoor)", "No.", 1, ""),
+  ("Enrollment station: PC, enrollment face terminal, label printer", "GREEN – security office", "All", "Dell OptiPlex tower + Suprema BioStation 3 + Zebra ZD421", "HP / Lenovo equivalent", "i7, 32 GB RAM, 1 TB SSD; enrolls face, ID and tag in one step", SAFE + " (indoor)", "Set", 1, "Uses ID reader A.9"),
+  ("Sunshade canopy for outdoor face terminals", "Gate, RED, BLACK boundaries", "C, D", "Fabricated stainless/aluminium hood", "Vendor hood kit", "Shades screen from direct sun; keeps device inside rated temperature", SAFE, "No.", 5, "KSA summer sun load"),
  ]),
  ("B", "Vehicle and driver access", [
-  ("ANPR camera, outdoor IP66, with IR illumination", "GREEN – vehicle gate", "A, B", "No.", f"={LANES}", "One per lane"),
-  ("Driver face/overview camera at vehicle lane", "GREEN – vehicle gate", "A, B", "No.", f"={LANES}", "Driver match to booking"),
-  ("Boom barrier with vehicle loop detectors, fail-safe", "GREEN – vehicle gate", "A", "No.", f"={LANES}", "Entry and exit lanes"),
-  ("Gate intercom / help point", "GREEN – vehicle gate", "A, B", "No.", 1, ""),
-  ("Rugged handheld (face + ID + tag) for driver checks", "GREEN – vehicle gate", "B", "No.", 1, "Drivers who wait on site; drop-off drivers not entitled to meals"),
+  ("ANPR camera kit with on-camera plate verification", "GREEN – vehicle gate", "A, B", "Axis P1465-LE-3 License Plate Verifier Kit", "Hikvision DeepinView ANPR", "1080p; 29 mm lens; reads 7–20 m; IR; on-camera allow/deny list; PoE Class 3", SAFE, "No.", f"={LANES}", "One per lane; LPV app included"),
+  ("Driver face / overview camera", "GREEN – vehicle gate", "A, B", "Axis P1465-LE", "Hikvision 4 MP bullet", "1080p+; WDR; IR; IP66; PoE", SAFE, "No.", f"={LANES}", "Driver match to booking"),
+  ("Boom barrier with loop detectors, fail-safe", "GREEN – vehicle gate", "A", "FAAC B680H", "CAME GARD", "Up to 5 m boom; continuous duty; manual release; loop safety detection", SAFE, "No.", f"={LANES}", "Entry and exit lanes"),
+  ("Video intercom / help point", "GREEN – vehicle gate", "A, B", "Axis I8116-E", "2N IP Force", "SIP; IP65; IK08; PoE", SAFE, "No.", 1, ""),
+  ("Rugged handheld for driver checks (face + ID + BLE)", "GREEN – vehicle gate", "B", "Zebra TC58", "Samsung Galaxy XCover", "Android; IP65/IP68; BLE; camera for face check", SAFE, "No.", 1, "Drivers who wait on site only"),
  ]),
- ("C", "Real-time tracking (RFID / BLE)", [
-  ("Personnel BLE/RFID wearable tag, intrinsically safe", "All zones", "C, D, E", "No.", f"=ROUNDUP(({POB}+{POOL})*(1+{SPARE}),-1)", "(POB + visitor pool) + spare allowance, rounded up to 10"),
-  ("Asset tag (tools, materials, issued items)", "AMBER – stores", "A, F", "No.", f"={ASSETS}", "See Quantity Basis"),
-  ("BLE/RFID zone reader / gateway, outdoor IP66", "GREEN, CAMP, AMBER", "All", "No.", 7, "Gate 2, camp 3, stores 2"),
-  ("BLE/RFID zone reader / gateway, Ex-rated", "RED, BLACK", "C, D, E", "No.", 6, EX + "Rig floor/work zones 4, H2S zone 2"),
-  ("Muster point reader with status display", "Muster points", "E", "No.", 2, "Automatic muster count against live POB"),
-  ("Handheld RFID reader for stores and muster sweeps", "AMBER / muster", "A, E", "No.", 2, ""),
-  ("Tag charging / issue rack", "GREEN – security office", "C, D", "No.", 2, ""),
+ ("C", "Real-time tracking (BLE)", [
+  ("Personnel BLE badge tag, intrinsically safe", "All zones", "C, D, E", "BARTEC (Extronics) iTAG XB20", "BARTEC iTAG XB10", "BLE (iBeacon/Eddystone); -20 to 55 °C; badge format", Z0, "No.", TAGQ, "(POB + visitor pool) + spare, rounded up to 10"),
+  ("Asset BLE tag, intrinsically safe", "AMBER – stores", "A, F", "BARTEC (Extronics) iTAG XB10", "Standard BLE asset tag (safe area only)", "BLE; IP68; replaceable coin cell; up to 5 years battery", Z0, "No.", f"={ASSETS}", ""),
+  ("BLE gateway, outdoor", "GREEN, CAMP, AMBER", "All", "Cassia Networks X2000", "Zebra / Kontakt.io gateway", "Outdoor IP66; long-range BLE; PoE; MQTT/REST to edge", SAFE, "No.", 7, "Gate 2, camp 3, stores 2"),
+  ("BLE gateway, hazardous area Zone 2", "RED / BLACK (Zone 2 areas)", "C, D, E", "BARTEC iWAP XN3 X2000", "Litum ATEX Gateway", "Cassia-based BLE gateway; IP66; ATEX/IECEx Zone 2/22", Z2, "No.", 4, "Rig floor and work-zone perimeter"),
+  ("BLE gateway, hazardous area Zone 1", "RED / BLACK (Zone 1 areas)", "C, E", "Litum ATEX Gateway", "Standard gateway in Zone 1 Ex d enclosure", "BLE/UWB; ATEX/IECEx Zone 1 and 2", Z1, "No.", 2, "Only if survey confirms Zone 1 coverage is needed"),
+  ("Muster point station: BLE gateway + outdoor display", "Muster points", "E", "Cassia X2000 + Samsung Galaxy Tab Active5 in IP66 enclosure", "Dedicated muster display", "Live muster count vs POB; works on edge during WAN loss", SAFE, "No.", 2, ""),
+  ("Rugged handheld for stores and safe-area sweeps", "AMBER / muster", "A, E", "Zebra TC58", "Samsung Galaxy XCover", "Android; BLE; IP65/IP68", SAFE, "No.", 1, ""),
+  ("Ex tablet for hazardous-area sweeps and RSO", "RED / BLACK", "C, E", "Pepperl+Fuchs (ecom) Tab-Ex 03 DZ1", "i.safe MOBILE IS940.1", "Android; -20 to 55 °C; II 2G Ex db ia IIC T6 Gb; IP64", Z1, "No.", 2, "Muster sweep inside classified areas"),
+  ("Tag charging / issue rack", "GREEN – security office", "C, D", "Vendor rack for iTAG", "Wall-mounted key/tag cabinet", "Holds tag pool; issue/return logged", SAFE + " (indoor)", "No.", 2, ""),
  ]),
  ("D", "Zone sensing and safety integration", [
-  ("LiDAR sensor, IP67, for anonymous occupancy and restricted-area entry", "RED / BLACK", "C, E", "No.", 4, "Hazardous-area enclosure where required"),
-  ("Interface module to existing fixed gas/H2S detection system (Modbus/relay I/O)", "BLACK – H2S state", "E", "No.", 1, "Existing gas detectors reused; not supplied"),
-  ("Zone status LED sign (GREEN / AMBER / RED / BLACK state)", "Zone entries", "E", "No.", 5, "One per zone entry"),
-  ("Man-down / emergency button integration (via wearable tag)", "All zones", "E", "Lot", 1, "Uses personnel tags; configuration only"),
+  ("3D LiDAR sensor for occupancy and restricted-area entry", "RED / BLACK perimeter", "C, E", "Ouster OS1 (Rev7)", "Blickfeld / Hesai security LiDAR", "-40 to 60 °C; IP68/IP69K; anonymous people counting", SAFE + " (aimed into zone)", "No.", 4, "Not Ex-certified: mount outside classified area or in certified enclosure"),
+  ("LiDAR perception software", "Edge server", "C, E", "Ouster Gemini", "Vendor perception software", "Zone counts, intrusion events to policy engine", "-", "Sensor", 4, ""),
+  ("Gas/H2S system interface: Modbus gateway", "Security office / F&G panel", "E", "Moxa MGate MB3180", "Moxa MGate MB3280", "Modbus RTU ↔ Modbus TCP; read-only from existing F&G panel; 12–48 VDC", SAFE + " (indoor)", "No.", 1, "Existing gas detectors reused"),
+  ("Gas alarm contact interface: Ethernet I/O", "Security office / F&G panel", "E", "Moxa ioLogik E1214", "Advantech ADAM-6060", "Dry contacts from F&G alarm relays; relay outputs to turnstile/gate release", SAFE + " (indoor)", "No.", 1, "Hard-wired backup to Modbus"),
+  ("Zone status beacon/sign, safe area", "GREEN, CAMP, AMBER", "E", "Patlite / Werma LED signal tower", "Generic LED sign", "Multi-colour LED; network or relay controlled", SAFE, "No.", 3, ""),
+  ("Zone status beacon, Ex-rated", "RED, BLACK", "E", "E2S GNExB2X LED beacon", "Pepperl+Fuchs Ex beacon", "Multi-colour LED; relay controlled", Z1, "No.", 2, ""),
+  ("Man-down / emergency alert", "All zones", "E", "Configuration on wearable tag", "BARTEC iTAG X30 (hybrid RTLS)", "Motion/no-motion and button alert to dashboard", "-", "Lot", 1, "Confirm tag variant supports man-down"),
  ]),
  ("E", "Rig edge platform and network", [
-  ("Rig edge server, rugged, dual PSU, GPU for face matching", "GREEN – security office", "All", "No.", 2, "Two nodes for resilience; local POB/muster during WAN loss"),
-  ("Online UPS 3 kVA with 2-hour battery", "Security office / comms cabinets", "All", "No.", 2, ""),
-  ("Industrial managed PoE switch, 8-port, extended temperature", "Field cabinets", "All", "No.", 6, ""),
-  ("Next-generation firewall for network segmentation", "GREEN – security office", "All", "No.", 1, "Segmented, encrypted traffic"),
-  ("Outdoor point-to-point wireless bridge (pair)", "Camp ↔ rig ↔ gate", "All", "Pair", 2, "Where cable runs are impractical"),
-  ("Outdoor IP66 network cabinet with cooling", "Field locations", "All", "No.", 4, ""),
-  ("Outdoor armoured Cat6 cable, installed", "Site", "All", "m", 1500, "Estimate; confirm at survey"),
-  ("Armoured single-mode fibre, installed", "Site", "All", "m", 500, "Estimate; confirm at survey"),
-  ("LTE backup router for WAN backhaul", "GREEN – security office", "All", "No.", 1, "Primary WAN link existing; not supplied"),
-  ("Poles, brackets, sunshields and mounting hardware", "Site", "All", "Lot", 1, ""),
+  ("Rig edge server, rugged, GPU", "GREEN – security office", "All", "Dell PowerEdge XR7620 + NVIDIA L4", "Dell PowerEdge XR8000", "Short-depth rugged; -5 to 55 °C (select configs); 2× NVMe RAID1; 64 GB+ RAM", SAFE + " (indoor, A/C)", "No.", 2, "Active/standby; local POB/muster on WAN loss"),
+  ("Online UPS 3 kVA with 2-hour runtime", "Security office / comms", "All", "APC Smart-UPS SRT 3000 VA + SRT battery packs", "Eaton 9SX 3000", "Online double conversion; network card; extended battery", SAFE + " (indoor)", "No.", 2, ""),
+  ("Industrial PoE switch, managed", "Field cabinets", "All", "Moxa EDS-4008 series (-T, 4× PoE 802.3bt)", "Cisco Catalyst IE3300 PoE", "8 ports incl. 4 PoE; -40 to 75 °C (wide-temp model); VLAN, IEEE 802.1X", SAFE, "No.", 6, ""),
+  ("Next-generation firewall, rugged", "GREEN – security office", "All", "Fortinet FortiGate Rugged 70G", "FortiGate Rugged 60F", "-40 to 75 °C; IPS; VPN; VLAN segmentation (OT, CCTV, access, corporate)", SAFE, "No.", 1, "Includes 1-year FortiCare/UTP"),
+  ("Point-to-point wireless bridge (pair)", "Camp ↔ rig ↔ gate", "All", "Cambium Networks PTP 550E", "Siklu EtherHaul", "≥ 300 Mbps; IP66/67; licence-exempt band; AES encryption", SAFE, "Pair", 2, "Where cable runs are impractical"),
+  ("5G/LTE backup router", "GREEN – security office", "All", "Teltonika RUTX50", "Cisco IR1101", "5G/LTE dual SIM; -40 to 75 °C; IPsec VPN", SAFE + " (in cabinet)", "No.", 1, "Primary WAN link existing"),
+  ("Outdoor network cabinet with cooling", "Field locations", "All", "Rittal AX/CS outdoor + Blue e cooling unit", "nVent Hoffman", "IP66; active cooling for 55 °C ambient; lockable", SAFE, "No.", 4, ""),
+  ("Outdoor armoured Cat6 cable, installed", "Site", "All", "Belden / CommScope armoured Cat6 LSZH", "Equivalent", "Cat6 S/FTP, UV and oil resistant, steel-wire armoured", "-", "m", 1500, "Estimate; confirm at survey"),
+  ("Armoured single-mode fibre, 12-core, installed", "Site", "All", "Corning / CommScope OS2 armoured", "Equivalent", "OS2 12-core, rodent and UV resistant", "-", "m", 500, "Estimate; confirm at survey"),
+  ("Poles, brackets and mounting hardware", "Site", "All", "Galvanized steel poles and brackets", "-", "Hot-dip galvanized; wind-rated", "-", "Lot", 1, ""),
  ]),
  ("F", "Dashboards and user devices", [
-  ("Rig dashboard workstation with dual monitors", "Rig manager / security office", "All", "No.", 2, ""),
-  ("55-inch display for live POB, zones and alerts", "GREEN – security office", "All", "No.", 1, ""),
-  ("Rugged tablet for supervisors (gate, camp boss, medic, RSO, stores)", "Various", "All", "No.", 5, "Aramco users use their own approved mobile devices"),
+  ("Rig dashboard workstation with dual 27-inch monitors", "Rig manager / security office", "All", "Dell OptiPlex tower + Dell 27-inch monitors", "HP / Lenovo equivalent", "i7, 32 GB RAM; dual 27-inch QHD", SAFE + " (indoor)", "No.", 2, ""),
+  ("55-inch professional display, 24/7", "GREEN – security office", "All", "Samsung QM55C", "LG UH5 series", "4K; 24/7 rated; wall mount", SAFE + " (indoor)", "No.", 1, ""),
+  ("Rugged tablet for supervisors (safe areas)", "Gate, camp boss, medic", "All", "Samsung Galaxy Tab Active5", "Zebra ET45", "Android; IP68; MIL-STD-810H; BLE", SAFE, "No.", 3, "RSO uses Ex tablet C.8"),
  ]),
  ("G", "Software and licences (45-day pilot)", [
-  ("Rig edge policy engine and platform licence, per rig", "Rig", "All", "Rig", 1, "Pilot period"),
-  ("Facial recognition identity licence", "Rig", "All", "Identity", f"=ROUNDUP(({POB}+{POOL})*(1+{SPARE}),-1)", "Same count as personnel tags"),
-  ("ANPR licence per lane", "GREEN – vehicle gate", "A, B", "Lane", f"={LANES}", ""),
-  ("Rig dashboard and alert module", "Rig", "All", "Lot", 1, ""),
-  ("Mobile app user licence (Aramco / SANAD authorized users)", "Users", "All", "User", f"={USERS}", ""),
-  ("Integration connector (roster, training, medical, permit, booking, catering)", "Systems", "All", "Interface", f"={SYS}", "One per approved system"),
+  ("Rig edge policy engine and platform licence", "Rig", "All", "Solution provider platform", "-", "Access rules, POB, zones, muster, workflows A–F, audit log; runs on edge", "-", "Rig", 1, "Pilot period"),
+  ("Face identity licence", "Rig", "All", "Solution provider platform", "-", "Per enrolled identity", "-", "Identity", TAGQ, "Same count as personnel tags"),
+  ("ANPR plate verification", "GREEN – vehicle gate", "A, B", "AXIS License Plate Verifier (in kit B.1)", "-", "Allow/deny list synced from booking system", "-", "Lane", f"={LANES}", "Included with camera kit; enter 0 rate if bundled"),
+  ("Rig dashboard and alert module", "Rig", "All", "Solution provider platform", "-", "Live POB, zones, alerts; acknowledge/escalate", "-", "Lot", 1, ""),
+  ("Mobile app user licence", "Users", "All", "Solution provider platform", "-", "Role-based mobile views", "-", "User", f"={USERS}", ""),
+  ("Integration connector", "Systems", "All", "Solution provider platform", "-", "Roster, training, medical, permit, booking, catering; API or file", "-", "Interface", f"={SYS}", "One per approved system"),
  ]),
  ("H", "Services", [
-  ("Site survey and detailed engineering (pilot days 1–10)", "Rig", "All", "Lot", 1, "Confirms all quantities in this BOQ"),
-  ("Mobilization, logistics, site permits and HSE induction", "Rig", "All", "Lot", 1, ""),
-  ("Installation, cabling and termination", "Rig", "All", "Lot", 1, ""),
-  ("Workflow configuration and testing", "Rig", "A–F", "Workflow", f"={WF}", "Workflows A–F"),
-  ("Enrollment of crew, contractors and visitors", "Rig", "All", "Lot", 1, ""),
-  ("Cybersecurity review and Aramco approval documentation", "Rig", "All", "Lot", 1, ""),
-  ("Training: rig management, security, medic, camp boss, RSO", "Rig", "All", "Session", 5, ""),
-  ("On-site pilot support engineer", "Rig", "All", "Man-day", f"={DAYS}", "Full pilot period"),
-  ("Remote support and monitoring", "Remote", "All", "Day", f"={DAYS}", ""),
-  ("Muster drill testing, KPI reconciliation and acceptance report (days 39–45)", "Rig", "All", "Lot", 1, ""),
+  ("Site survey, hazardous-area review and detailed engineering", "Rig", "All", "-", "-", "Confirm device positions against rig area classification drawing; final design", "-", "Lot", 1, "Days 1–10"),
+  ("Mobilization, logistics, site permits and HSE induction", "Rig", "All", "-", "-", "", "-", "Lot", 1, ""),
+  ("Installation, cabling and termination", "Rig", "All", "-", "-", "Ex installation by certified (CompEx or equivalent) technicians", "-", "Lot", 1, ""),
+  ("Workflow configuration and testing", "Rig", "A–F", "-", "-", "", "-", "Workflow", f"={WF}", "Workflows A–F"),
+  ("Enrollment of crew, contractors and visitors", "Rig", "All", "-", "-", "", "-", "Lot", 1, ""),
+  ("Cybersecurity review and Aramco approval documentation", "Rig", "All", "-", "-", "Aramco third-party cybersecurity (SACS-002) and NCA ECC alignment", "-", "Lot", 1, ""),
+  ("Training: rig management, security, medic, camp boss, RSO", "Rig", "All", "-", "-", "", "-", "Session", 5, ""),
+  ("On-site pilot support engineer", "Rig", "All", "-", "-", "", "-", "Man-day", f"={DAYS}", "Full pilot period"),
+  ("Remote support and monitoring", "Remote", "All", "-", "-", "", "-", "Day", f"={DAYS}", ""),
+  ("Muster drill testing, KPI reconciliation and acceptance report", "Rig", "All", "-", "-", "", "-", "Lot", 1, "Days 39–45"),
  ]),
 ]
 
@@ -156,33 +166,105 @@ sec_rows = {}
 for code, title, items in sections:
     boq.cell(row=r, column=1, value=code).font = F(bold=True, color=NAVY)
     boq.cell(row=r, column=2, value=title).font = F(bold=True, color=NAVY)
-    for c in range(1, 10): boq.cell(row=r, column=c).fill = SEC
+    for c in range(1, 14): boq.cell(row=r, column=c).fill = SEC
     r += 1; first = r
-    for i, (desc, loc, wf, unit, qty, note) in enumerate(items):
-        vals = [f"{code}.{i+1}", desc, loc, wf, unit, qty, None, f'=IF(G{r}="",0,F{r}*G{r})', note]
+    for i, (desc, loc, wf, model, alt, spec, cert, unit, qty, note) in enumerate(items):
+        vals = [f"{code}.{i+1}", desc, loc, wf, model, alt, spec, cert, unit, qty, None, f'=IF(K{r}="",0,J{r}*K{r})', note]
         for c, v in enumerate(vals, 1):
-            cell = boq.cell(row=r, column=c, value=v); cell.font = F(); cell.border = BOX; cell.alignment = WRAP
-        q = boq.cell(row=r, column=6)
-        q.font = F(color=GREEN if isinstance(qty, str) else BLUE); q.number_format = "#,##0"; q.alignment = Alignment(horizontal="center", vertical="top")
-        boq.cell(row=r, column=5).alignment = Alignment(horizontal="center", vertical="top")
-        boq.cell(row=r, column=4).alignment = Alignment(horizontal="center", vertical="top")
-        g = boq.cell(row=r, column=7); g.fill = YEL; g.font = F(color=BLUE); g.number_format = SAR
-        boq.cell(row=r, column=8).number_format = SAR
+            cell = boq.cell(row=r, column=c, value=v); cell.font = F(size=8.5); cell.border = BOX; cell.alignment = WRAP
+        boq.cell(row=r, column=5).font = F(size=8.5, bold=True, color=NAVY)
+        if "Zone 1" in cert or "Zone 0" in cert or "Zone 2" in cert:
+            boq.cell(row=r, column=8).font = F(size=8.5, bold=True, color="C00000")
+        q = boq.cell(row=r, column=10)
+        q.font = F(size=8.5, color=GREEN if isinstance(qty, str) else BLUE); q.number_format = "#,##0"; q.alignment = Alignment(horizontal="center", vertical="top")
+        for c in (4, 9): boq.cell(row=r, column=c).alignment = Alignment(horizontal="center", vertical="top", wrap_text=True)
+        g = boq.cell(row=r, column=11); g.fill = YEL; g.font = F(size=8.5, color=BLUE); g.number_format = SAR
+        boq.cell(row=r, column=12).number_format = SAR
         r += 1
-    boq.cell(row=r, column=7, value=f"Subtotal {code}").font = F(bold=True)
-    s = boq.cell(row=r, column=8, value=f"=SUM(H{first}:H{r-1})"); s.font = F(bold=True); s.number_format = SAR
+    boq.cell(row=r, column=11, value=f"Subtotal {code}").font = F(bold=True)
+    s = boq.cell(row=r, column=12, value=f"=SUM(L{first}:L{r-1})"); s.font = F(bold=True); s.number_format = SAR
     s.border = Border(top=Side(style="thin", color=NAVY))
     sec_rows[code] = (title, r)
     r += 2
 
-# Exclusions
 boq.cell(row=r, column=2, value="Excluded from this BOQ").font = F(bold=True, color=NAVY)
 for e in ["Central monitoring room and fleet-wide control screen (next phase)",
-          "Existing fixed gas/H2S detectors and primary WAN link (reused)",
+          "Existing fixed gas/H2S detectors, F&G panel and primary WAN link (reused)",
           "Aramco users' mobile phones",
           "Civil works beyond poles and mounting (trenching, concrete bases), unless confirmed at survey",
           "Catering, roster, training, medical, permit and booking systems themselves (only the integrations are included)"]:
     r += 1; boq.cell(row=r, column=2, value="• " + e).font = F(color="5B6B7B")
+
+# ---------------- System Design ----------------
+des = wb.create_sheet("System Design", 1)
+des.column_dimensions["A"].width = 30; des.column_dimensions["B"].width = 95
+des["A1"] = "System design: connected rig pilot (single rig)"; des["A1"].font = F(size=13, bold=True, color=NAVY)
+blocks = [
+ ("Architecture (four layers)", [
+  ("1. Field devices", "Face terminals, ID reader, ANPR cameras, BLE tags and gateways, LiDAR, gas/F&G interface, turnstile and barriers."),
+  ("2. Rig edge", "Two rugged edge servers (active/standby) in the security office run the policy engine, POB, zones, muster, face matching and audit log. Works fully offline; queued events sync when the WAN returns."),
+  ("3. Users", "Rig dashboard workstations, 55-inch POB/alert display, supervisor tablets, Ex tablets, Aramco mobile app views."),
+  ("4. Integrations", "Roster, training, medical (status only), permit, booking and catering systems through API or file connectors."),
+ ]),
+ ("Zone placement rules", [
+  ("GREEN – Gate (safe area)", "2 face terminals + turnstile + side gate (pedestrians); 2 ANPR + 2 driver cameras + 2 barriers (vehicles); intercom; ID reader and enrollment in security office."),
+  ("CAMP – Dining (safe area)", "2 face terminals at dining entry for meal confirmation; 3 BLE gateways."),
+  ("AMBER – Stores (safe area)", "1 face terminal at issue counter; 2 BLE gateways; asset tags on issued items."),
+  ("RED – Restricted (classified)", "Face check at the zone boundary in the safe area (2 terminals). Inside: Zone 2 BLE gateways (4) and, only if needed, Zone 1 gateways (2). LiDAR aimed into the zone from outside the classified area."),
+  ("BLACK – H2S state (classified)", "Face check at the boundary (1 terminal). Entry denied automatically when the gas interface reports an alarm. Ex beacon shows zone state."),
+  ("Muster points (safe area)", "2 muster stations with BLE gateway and display; count reconciled against live POB."),
+ ]),
+ ("Design rules", [
+  ("Hazardous areas", "No face terminal is certified for Zone 1, so none is placed inside a classified area. All devices inside classified areas carry ATEX/IECEx marking for that zone. Final positions follow the rig's area classification drawing (API RP 505 / IEC 60079-10-1) at the site survey."),
+  ("Heat and sun", "Outdoor electronics are rated to 55–60 °C or installed under sunshade canopies; cabinets have active cooling; servers sit in the air-conditioned security office."),
+  ("Life safety", "Turnstile, side gate and barriers fail-safe on fire/gas alarm and power loss. Emergency egress is never locked."),
+  ("Gas interface", "Read-only from the existing F&G panel (Modbus) with a hard-wired relay backup. The pilot never writes to safety systems."),
+  ("Network and cybersecurity", "Separate VLANs for access control, cameras, OT interface and corporate; rugged firewall at the edge; encrypted links; role-based access; full audit log. Aligned to Aramco third-party cybersecurity (SACS-002) and NCA ECC."),
+  ("Privacy", "Face templates stored encrypted on the edge, not images. Medical data held as clearance status only."),
+  ("Vendors", "All models subject to the Aramco approved-vendor list. Alternates listed for each item."),
+ ]),
+]
+r = 3
+for title, rows in blocks:
+    des.cell(row=r, column=1, value=title).font = F(size=11, bold=True, color=NAVY); r += 1
+    for a, b in rows:
+        ca = des.cell(row=r, column=1, value=a); ca.font = F(bold=True); ca.alignment = WRAP; ca.fill = SEC; ca.border = BOX
+        cb = des.cell(row=r, column=2, value=b); cb.font = F(); cb.alignment = WRAP; cb.border = BOX
+        des.row_dimensions[r].height = 15 * max(1, -(-len(b) // 110)) + 4
+        r += 1
+    r += 1
+
+# ---------------- Sources ----------------
+src = wb.create_sheet("Sources")
+src.column_dimensions["A"].width = 34; src.column_dimensions["B"].width = 60; src.column_dimensions["C"].width = 70
+src["A1"] = "Specification sources (checked December 2026)"; src["A1"].font = F(size=13, bold=True, color=NAVY)
+src["A2"] = "Confirm every figure against the manufacturer's current datasheet before purchase. Models without a source are design selections to be confirmed by the vendor."
+src["A2"].font = F(italic=True, color="5B6B7B")
+for c, h in zip("ABC", ["Product", "Figures used", "Source"]):
+    src[f"{c}4"] = h; src[f"{c}4"].font = F(bold=True, color="FFFFFF"); src[f"{c}4"].fill = HDR
+SRC = [
+ ("Suprema BioStation 3", "IP65, IK06, -20 to 50 °C", "https://docs.supremainc.com/en/device/biostation_3/product-specifications"),
+ ("Hikvision DS-K1T673TDX", "-30 to 60 °C", "https://www.hikvision.com/jp/products/Access-Control-Products/Face-Recognition-Terminals/Ultra-Series/ds-k1t673tdx"),
+ ("ZKTeco FaceTima 8", "-30 to 60 °C, IP66", "https://www.zkteco.com/en/Standalone_Device2Pn/FaceTima_8"),
+ ("Boon Edam Turnlock 100", "Fail-safe option, UL 294, 15–18 persons/min; regional availability", "https://www.boonedam.com/en-us/products/full-height-turnstiles/turnlock-100"),
+ ("Regula 70X4M", "White/IR/UV, RFID ISO 14443, -10 to 50 °C", "https://static-content.regulaforensics.com/Hardware-products/pdf/en/70X4M_spec_en.pdf"),
+ ("Axis P1465-LE-3 LPV Kit", "1080p, 29 mm, 7–20 m, PoE Class 3", "https://axis.com/dam/public/f5/b1/1d/datasheet-axis-p1465-le-3-license-plate-verifier-kit-en-US-443428.pdf"),
+ ("BARTEC iTAG XB20", "BLE badge, Zone 0/20, -20 to 55 °C", "https://bartec.com/products-solutions/product-finder/product-detail/itag-xb20"),
+ ("BARTEC iTAG XB10", "BLE, Zone 0/20, IP68, up to 5 years battery", "https://bartec.com/products-solutions/product-finder/product-detail/itag-xb10/"),
+ ("BARTEC iWAP XN3 X2000", "Cassia-based BLE gateway, IP66, Zone 2/22", "https://bartec.com/products-solutions/product-finder/product-detail/iwap-xn3-x2000/"),
+ ("Litum ATEX Gateway", "Zone 1 and 2, BLE/UWB (announced June 2026)", "https://www.accessnewswire.com/newsroom/en/business-and-professional-services/litum-brings-high-precision-location-visibility-to-zone-1-and-zo-1174964"),
+ ("Pepperl+Fuchs Tab-Ex 03 DZ1", "II 2G Ex db ia IIC T6 Gb, IP64, -20 to 55 °C", "https://www.pepperl-fuchs.com/tab-ex-03"),
+ ("Ouster OS1 Rev7", "-40 to 60 °C, IP68/IP69K", "https://ouster.com/products/hardware/os1"),
+ ("Moxa MGate MB3180", "Modbus RTU/ASCII ↔ TCP, 12–48 VDC", "https://www.moxa.com/Products/INDUSTRIAL-EDGE-CONNECTIVITY/Protocol-Gateways/Modbus-TCP-Gateways/MGate-MB3180-MB3280-MB3480-Series/MGate-MB3180"),
+ ("Moxa EDS-4008 series", "4× 802.3bt PoE option, -40 to 75 °C (wide-temp)", "https://moxa.com/Products/INDUSTRIAL-NETWORK-INFRASTRUCTURE/Ethernet-Switches/PoE-Switches/EDS-4008-Series"),
+ ("Dell PowerEdge XR7620", "-5 to 55 °C (select configurations), GPU support", "https://www.dell.com/en-us/shop/ipovw/poweredge-xr7620"),
+ ("Fortinet FortiGate Rugged 70G", "-40 to 75 °C (reseller listing)", "https://www.cdw.com/product/fortinet-fortigate-rugged-70g-security-appliance-cloud-managed-with-1/8551230"),
+ ("Teltonika RUTX50", "5G, -40 to 75 °C, IP30", "https://teltonika-networks.com/QSG_RUTX50"),
+]
+for i, row in enumerate(SRC):
+    for c, v in zip("ABC", row):
+        cell = src[f"{c}{5+i}"]; cell.value = v; cell.font = F(color="0563C1" if c == "C" else "000000", underline="single" if c == "C" else None); cell.border = BOX; cell.alignment = WRAP
+        if c == "C": cell.hyperlink = v
 
 # ---------------- Summary ----------------
 summ.column_dimensions["A"].width = 8; summ.column_dimensions["B"].width = 52; summ.column_dimensions["C"].width = 20; summ.column_dimensions["D"].width = 50
@@ -193,7 +275,7 @@ for c, h in zip("ABCD", ["Section", "Description", "Amount (SAR)", "Note"]):
 sr = 5
 for code, (title, row) in sec_rows.items():
     summ[f"A{sr}"] = code; summ[f"B{sr}"] = title
-    summ[f"C{sr}"] = f"=BOQ!H{row}"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].number_format = SAR
+    summ[f"C{sr}"] = f"=BOQ!L{row}"; summ[f"C{sr}"].font = F(color=GREEN); summ[f"C{sr}"].number_format = SAR
     for c in "ABCD": summ[f"{c}{sr}"].border = BOX
     summ[f"A{sr}"].font = F(bold=True, color=NAVY); summ[f"B{sr}"].font = F()
     sr += 1
@@ -209,10 +291,11 @@ summ[f"C{sr+2}"].border = Border(top=Side(style="thin", color=NAVY), bottom=Side
 lr = sr + 5
 summ[f"A{lr}"] = "How to use"; summ[f"A{lr}"].font = F(size=11, bold=True, color=NAVY)
 legend = [
- ("Yellow cells (BOQ column G)", "Enter the unit rate in SAR. Amounts, subtotals, VAT and the grand total calculate automatically. Example: 2 terminals × 12,000 = 24,000."),
+ ("Yellow cells (BOQ column K)", "Enter the unit rate in SAR. Amounts, subtotals, VAT and the grand total calculate automatically. Example: 2 terminals × 12,000 = 24,000."),
  ("Blue numbers", "Hardcoded quantities and drivers taken from the proposal or assumed. Confirm at the site survey."),
  ("Green numbers", "Calculated from the Quantity Basis sheet (POB, visitor pool, lanes, pilot days, users)."),
  ("Ex-rated", "Devices in RED and BLACK zones must carry ATEX/IECEx certification for the rig's hazardous-area classification."),
+ ("Models", "Selected make/model and an alternate for each item; see System Design for placement rules and Sources for datasheets. Subject to Aramco approved-vendor list."),
  ("Scope", "Single-rig, 45-day technical pilot. Central monitoring room and fleet screen are next phase and excluded."),
 ]
 for i, (a, b) in enumerate(legend):
@@ -223,10 +306,11 @@ for i, (a, b) in enumerate(legend):
     summ.row_dimensions[lr+1+i].height = 26
 summ["A" + str(lr+1)].fill = YEL
 
-for ws in (summ, boq, bas):
+for ws in (summ, des, boq, bas, src):
     ws.sheet_view.showGridLines = False
     ws.page_setup.orientation = "landscape"; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 boq.print_title_rows = "4:4"
+boq.print_options.gridLines = False
 wb.save(OUT)
 print("saved", OUT)
